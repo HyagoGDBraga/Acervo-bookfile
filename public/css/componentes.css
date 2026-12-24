@@ -47,7 +47,7 @@ button.so-icone.perigo:hover { color: var(--perigo); }
   border-radius: 14px;
   box-shadow: var(--sombra);
 }
-.janela::backdrop { background: rgb(8 24 32 / .55); }
+.janela::backdrop { background: rgb(51 21 41 / .5); }
 .janela form { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
 .janela header { display: flex; justify-content: space-between; align-items: center; }
 .janela-pequena { width: min(420px, calc(100vw - 32px)); }
@@ -85,7 +85,7 @@ button.so-icone.perigo:hover { color: var(--perigo); }
 
 /* Avisos */
 .avisos { position: fixed; z-index: 10; right: 16px; bottom: 16px; display: grid; gap: .5rem; max-width: min(400px, calc(100vw - 32px)); }
-.aviso { padding: .7rem 1rem; color: #fff; background: #17252e; border: 1px solid rgb(255 255 255 / .16); border-radius: var(--raio); box-shadow: var(--sombra); overflow-wrap: anywhere; }
+.aviso { padding: .7rem 1rem; color: #fff; background: var(--aviso); border: 1px solid rgb(255 255 255 / .16); border-radius: var(--raio); box-shadow: var(--sombra); overflow-wrap: anywhere; }
 .aviso-erro { background: #8f2621; }
 
 @media (max-width: 480px) {

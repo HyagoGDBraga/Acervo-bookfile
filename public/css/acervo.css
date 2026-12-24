@@ -12,17 +12,17 @@
   background: var(--lateral);
   color: var(--lateral-texto);
 }
-.lateral :focus-visible { outline-color: #fff; }
-.marca { padding: 0 .75rem; font-size: 1.35rem; color: #fff; }
+.lateral :focus-visible { outline-color: var(--lateral-forte); }
+.marca { padding: 0 .75rem; font-size: 1.35rem; color: var(--lateral-forte); }
 .categorias { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
 .categorias button { justify-content: space-between; background: none; border-color: transparent; padding-inline: .75rem; }
-.categorias button:hover { background: rgb(255 255 255 / .08); }
-.categorias button[aria-pressed="true"] { background: var(--lateral-ativa); color: #fff; font-weight: 600; }
+.categorias button:hover { background: var(--lateral-sobre); }
+.categorias button[aria-pressed="true"] { background: var(--lateral-ativa); color: var(--lateral-forte); font-weight: 600; }
 .categorias .conta-itens { font-size: .875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
 .conta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-left: .75rem; }
 .conta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.conta button.discreto { color: #fff; }
-.conta button.discreto:hover { background: rgb(255 255 255 / .08); }
+.conta button.discreto { color: var(--lateral-forte); }
+.conta button.discreto:hover { background: var(--lateral-sobre); }
 
 /* Conteúdo */
 .conteudo { width: 100%; max-width: 1180px; padding: 1.25rem clamp(16px, 3vw, 40px) 5rem; }
@@ -59,12 +59,12 @@
 .item select:hover, .item select:focus { border-color: var(--borda); background: var(--superficie); }
 .item .botoes { display: flex; }
 
-.tipo { display: grid; place-items: center; height: 46px; border-radius: 6px; font-size: .75rem; font-weight: 700; color: #fff; background: #5a6b74; }
-.tipo-pdf { background: #b5352d; }
-.tipo-texto { background: #2563a8; }
-.tipo-slides { background: #b4501a; }
-.tipo-planilha { background: #21734a; }
-.tipo-imagem { background: #7a4a9c; }
+.tipo { display: grid; place-items: center; height: 46px; border-radius: 6px; font-size: .75rem; font-weight: 700; color: #fff; background: #74606d; }
+.tipo-pdf { background: #b8324a; }
+.tipo-texto { background: #4a5fa8; }
+.tipo-slides { background: #ad541f; }
+.tipo-planilha { background: #2f7658; }
+.tipo-imagem { background: #86489c; }
 
 .vazio { display: grid; justify-items: center; gap: .75rem; padding: 4rem 1rem; text-align: center; }
 .vazio p { max-width: 46ch; color: var(--suave); }

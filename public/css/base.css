@@ -1,36 +1,45 @@
+/* Paleta em volta do rosa #efa2d6, com ameixa nos textos e botões. */
 :root {
-  --fundo: #f3f6f8;
-  --superficie: #fff;
-  --texto: #17252e;
-  --suave: #566872;
-  --borda: #d5dee3;
-  --cor: #0f5f80;
-  --cor-forte: #0b4a64;
-  --sobre-cor: #fff;
-  --realce: #e2eef4;
-  --perigo: #b3322c;
+  --fundo: #fcf6fa;
+  --superficie: #ffffff;
+  --texto: #331529;
+  --suave: #755769;
+  --borda: #ecd5e3;
+  --cor: #8a2a68;
+  --cor-forte: #6d1d51;
+  --sobre-cor: #ffffff;
+  --realce: #fbe6f4;
+  --perigo: #b3261e;
   --certo: #1f7046;
-  --lateral: #123a4d;
-  --lateral-texto: #d3e2ea;
-  --lateral-ativa: #1f536b;
+  --lateral: #efa2d6;
+  --lateral-texto: #451a37;
+  --lateral-forte: #331529;
+  --lateral-ativa: #fdeef8;
+  --lateral-sobre: rgb(255 255 255 / .3);
+  --aviso: #451a37;
   --raio: 8px;
-  --sombra: 0 12px 40px rgb(10 30 40 / .22);
+  --sombra: 0 12px 40px rgb(69 26 55 / .22);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fundo: #10191e;
-    --superficie: #18242b;
-    --texto: #e6edf1;
-    --suave: #9db0ba;
-    --borda: #2d3d46;
-    --cor: #7cc4e2;
-    --cor-forte: #a2d7ed;
-    --sobre-cor: #0c2430;
-    --realce: #203642;
-    --perigo: #f08c84;
-    --certo: #7fcf9f;
-    --lateral: #0b2531;
+    --fundo: #1a1117;
+    --superficie: #261a22;
+    --texto: #f6e9f1;
+    --suave: #c0a3b4;
+    --borda: #443040;
+    --cor: #efa2d6;
+    --cor-forte: #f6c0e4;
+    --sobre-cor: #331529;
+    --realce: #3b2434;
+    --perigo: #ff9a90;
+    --certo: #86d3a6;
+    --lateral: #38182d;
+    --lateral-texto: #f0d3e5;
+    --lateral-forte: #ffffff;
+    --lateral-ativa: #6a2c55;
+    --lateral-sobre: rgb(255 255 255 / .08);
+    --aviso: #5a2547;
     --sombra: 0 12px 40px rgb(0 0 0 / .55);
   }
 }
