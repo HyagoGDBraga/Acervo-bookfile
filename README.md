@@ -84,6 +84,7 @@ npm run instalador   # cria desktop/dist/Instalar-Meu-Acervo.exe
       js/telas/          login e acervo
       js/componentes/    lista, filtros, envio, prévia, confirmação e avisos
       css/
+      vendor/            biblioteca que mostra slides .pptx
     test/
 
 Em cada módulo de `src/modules/`: `routes` cuida do HTTP, `service` das regras,

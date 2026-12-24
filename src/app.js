@@ -24,6 +24,7 @@ export function criarApp({ config, usuarios, arquivos, storage, saude = async ()
         connectSrc: ["'self'", ...(config.supabaseUrl ? [new URL(config.supabaseUrl).origin] : [])],
         imgSrc: ["'self'", 'data:', 'blob:'],
         frameSrc: ['blob:'],
+        mediaSrc: ["'self'", 'blob:'], // áudio e vídeo dentro dos slides
       },
     },
   }));

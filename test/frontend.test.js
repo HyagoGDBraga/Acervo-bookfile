@@ -31,7 +31,8 @@ test('recusa antes de enviar', () => {
 
 test('prévia: tipos aceitos e acentos de arquivos antigos', () => {
   assert.equal(previaDe('Prova.PDF').tipo, 'pdf');
-  assert.equal(previaDe('aula.pptx').tipo, null);
+  assert.equal(previaDe('Aula.PPTX').tipo, 'slides');
+  assert.equal(previaDe('aula.ppt').tipo, null);
   assert.equal(decodificarTexto(new TextEncoder().encode('avaliação')), 'avaliação');
   assert.equal(decodificarTexto(Uint8Array.from([0xe7, 0xe3, 0x6f])), 'ção');
 });

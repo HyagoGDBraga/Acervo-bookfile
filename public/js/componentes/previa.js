@@ -1,6 +1,7 @@
 import { api } from '../api.js';
 import { $, el } from '../dom.js';
 import { decodificarTexto, previaDe } from '../formato.js';
+import { mostrarSlides } from './slides.js';
 
 // O tipo vem daqui, e não do servidor de arquivos, para o navegador nunca
 // interpretar o conteúdo como página.
@@ -10,6 +11,7 @@ let cancelar = () => {};
 
 const aviso = (...textos) => el('div', { className: 'previa-aviso' }, ...textos.map((t) => el('p', { textContent: t })));
 
+// Devolve o elemento a mostrar, ou nada se a prévia já se desenhou no corpo.
 async function montar(item, sinal) {
   const { tipo, extensao } = previaDe(item.nome);
   if (!tipo) return aviso('Este tipo de arquivo não abre no navegador.', 'Baixe para ver no programa dele.');
@@ -19,6 +21,8 @@ async function montar(item, sinal) {
 
   const conteudo = await api.conteudo(item.id, sinal);
   if (tipo === 'texto') return el('pre', { textContent: decodificarTexto(await conteudo.arrayBuffer()), tabIndex: 0 });
+
+  if (tipo === 'slides') return mostrarSlides(conteudo, $('previa-corpo'), sinal);
 
   const url = URL.createObjectURL(new Blob([conteudo], { type: MIME[extensao] }));
   sinal.addEventListener('abort', () => URL.revokeObjectURL(url));
@@ -33,7 +37,7 @@ export async function abrirPrevia(item, { aoBaixar }) {
 
   $('previa-titulo').textContent = item.nome;
   $('previa-baixar').onclick = () => aoBaixar(item);
-  $('previa-aba').hidden = !previaDe(item.nome).tipo;
+  $('previa-aba').hidden = ['slides', null].includes(previaDe(item.nome).tipo); // o navegador só baixaria
   $('previa-aba').onclick = () => abrirEmAba(item);
   $('previa-corpo').replaceChildren(aviso('Carregando...'));
   $('previa').showModal();
@@ -44,7 +48,7 @@ export async function abrirPrevia(item, { aoBaixar }) {
   } catch (erro) {
     corpo = aviso('Não deu para abrir a prévia.', erro.message);
   }
-  if (!controle.signal.aborted) $('previa-corpo').replaceChildren(corpo);
+  if (corpo && !controle.signal.aborted) $('previa-corpo').replaceChildren(corpo);
 }
 
 async function abrirEmAba(item) {
