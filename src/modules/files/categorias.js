@@ -2,6 +2,7 @@ export const CATEGORIAS = [
   'Provas e simulados',
   'Atividades',
   'Aulas e slides',
+  'Material didático',
   'Planos de aula',
   'Livros',
   'Textos e leituras',
@@ -17,6 +18,7 @@ export const normalizar = (texto) =>
 
 // A ordem importa: a primeira regra que bater vence.
 const REGRAS = [
+  [/\b(material|materiais) (didatico|de apoio)/, 'Material didático'],
   [/\b(prova|simulado|avaliacao|recuperacao)/, 'Provas e simulados'],
   [/\b(atividade|exercicio)/, 'Atividades'],
   [/\b(plano|planejamento)/, 'Planos de aula'],

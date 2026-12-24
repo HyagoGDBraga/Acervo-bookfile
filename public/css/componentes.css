@@ -54,6 +54,18 @@ button.so-icone.perigo:hover { color: var(--perigo); }
 .janela-pequena h2, .janela-pequena p { overflow-wrap: anywhere; }
 .acoes { display: flex; justify-content: flex-end; gap: .5rem; }
 
+/* Perfil */
+.perfil-nome { margin: .25rem 0 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.escolhas { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.escolhas-modo { grid-template-columns: repeat(3, 1fr); }
+.escolhas legend { margin-bottom: .35rem; padding: 0; color: var(--suave); }
+.escolhas label { position: relative; display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .4rem .5rem; border: 1px solid var(--borda); border-radius: var(--raio); cursor: pointer; }
+.escolhas label:hover { background: var(--realce); }
+.escolhas label:has(:checked) { background: var(--realce); border-color: var(--cor); box-shadow: inset 0 0 0 1px var(--cor); font-weight: 600; }
+.escolhas label:has(:focus-visible) { outline: 2px solid var(--cor); outline-offset: 2px; }
+.escolhas input { position: absolute; opacity: 0; pointer-events: none; }
+.amostra { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, var(--lateral) 50%, var(--cor) 50%); }
+
 /* Prévia */
 .janela-previa { width: min(1100px, calc(100vw - 32px)); height: calc(100dvh - 32px); }
 .janela-previa[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); gap: .75rem; }

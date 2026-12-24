@@ -19,9 +19,10 @@
 .categorias button:hover { background: var(--lateral-sobre); }
 .categorias button[aria-pressed="true"] { background: var(--lateral-ativa); color: var(--lateral-forte); font-weight: 600; }
 .categorias .conta-itens { font-size: .875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
-.conta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-left: .75rem; }
+.conta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .conta button { padding-inline: .6rem; }
-.conta span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#abrir-perfil { flex: 1; justify-content: flex-start; min-width: 0; }
+.conta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conta button.discreto { color: var(--lateral-forte); }
 .conta button.discreto:hover { background: var(--lateral-sobre); }
 
@@ -88,6 +89,7 @@
   .marca { align-self: center; padding-left: 16px; }
   .conta { padding-right: 8px; }
   .conta span { display: none; }
+  #abrir-perfil { flex: none; }
   .categorias { grid-column: 1 / -1; grid-row: 2; flex-direction: row; overflow-x: auto; padding: 2px 16px 4px; }
   .categorias button { flex: none; }
   .topo { flex-direction: column; }

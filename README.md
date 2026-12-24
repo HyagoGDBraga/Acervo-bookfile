@@ -82,8 +82,9 @@ npm run instalador   # cria desktop/dist/Instalar-Meu-Acervo.exe
       js/api.js          toda conversa com o servidor
       js/formato.js      funções puras (tamanho, tipo, ordenação)
       js/telas/          login e acervo
-      js/componentes/    lista, filtros, envio, prévia, confirmação e avisos
-      css/
+      js/componentes/    lista, filtros, envio, prévia, perfil, confirmação e avisos
+      js/tema.js         cor e modo escolhidos no perfil
+      css/               as cores de cada tema ficam em temas.css
       vendor/            biblioteca que mostra slides .pptx
     test/
 

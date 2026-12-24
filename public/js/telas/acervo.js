@@ -4,10 +4,10 @@ import { confirmar } from '../componentes/confirmar.js';
 import { abrirEnvio, envioEmAndamento, iniciarEnvio } from '../componentes/envio.js';
 import { filtroCategorias, filtroSeries } from '../componentes/filtros.js';
 import { criarItem } from '../componentes/item.js';
+import { iniciarPerfil } from '../componentes/perfil.js';
 import { abrirPrevia, iniciarPrevia } from '../componentes/previa.js';
 import { $, el } from '../dom.js';
 import { contarPor, ordenar, plural } from '../formato.js';
-import { sessao } from '../sessao.js';
 
 const ESPERA_DA_BUSCA = 300;
 
@@ -153,10 +153,10 @@ function ligarControles() {
 
 export async function abrirAcervo() {
   opcoes = await api.opcoes();
-  $('nome-usuario').textContent = sessao.nome;
   $('ordem').value = estado.ordem;
   $('busca').value = '';
   ligarControles();
+  iniciarPerfil();
   iniciarPrevia();
   iniciarEnvio({ opcoes, aoGuardar: carregar });
   await carregar();

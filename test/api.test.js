@@ -44,6 +44,8 @@ test('sugere categoria e série pelos nomes da foto', () => {
   assert.equal(sugerirCategoria('RECUPERAÇÃO 7º ANO.pdf'), 'Provas e simulados');
   assert.equal(sugerirCategoria('atividade baquaqua - 7 ano.pdf'), 'Atividades');
   assert.equal(sugerirCategoria('America espanhola.pptx'), 'Aulas e slides');
+  assert.equal(sugerirCategoria('Material didático - mapas 6 ano.pdf'), 'Material didático');
+  assert.equal(sugerirCategoria('materiais_didaticos.zip'), 'Material didático');
   assert.equal(sugerirSerie('Renascimento - aula 7° ano - idea.pptx'), '7º ano');
   assert.equal(sugerirSerie('povos pré colombianos.pptx'), 'Geral');
 });

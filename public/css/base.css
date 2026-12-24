@@ -1,47 +1,18 @@
-/* Paleta em volta do rosa #efa2d6, com ameixa nos textos e botões. */
+/* As cores de cada tema ficam em temas.css. */
 :root {
-  --fundo: #fcf6fa;
-  --superficie: #ffffff;
-  --texto: #331529;
-  --suave: #755769;
-  --borda: #ecd5e3;
-  --cor: #8a2a68;
-  --cor-forte: #6d1d51;
-  --sobre-cor: #ffffff;
-  --realce: #fbe6f4;
+  color-scheme: light;
   --perigo: #b3261e;
   --certo: #1f7046;
-  --lateral: #efa2d6;
-  --lateral-texto: #451a37;
-  --lateral-forte: #331529;
-  --lateral-ativa: #fdeef8;
   --lateral-sobre: rgb(255 255 255 / .3);
-  --aviso: #451a37;
   --raio: 8px;
-  --sombra: 0 12px 40px rgb(69 26 55 / .22);
+  --sombra: 0 12px 40px rgb(20 20 30 / .22);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #1a1117;
-    --superficie: #261a22;
-    --texto: #f6e9f1;
-    --suave: #c0a3b4;
-    --borda: #443040;
-    --cor: #efa2d6;
-    --cor-forte: #f6c0e4;
-    --sobre-cor: #331529;
-    --realce: #3b2434;
-    --perigo: #ff9a90;
-    --certo: #86d3a6;
-    --lateral: #38182d;
-    --lateral-texto: #f0d3e5;
-    --lateral-forte: #ffffff;
-    --lateral-ativa: #6a2c55;
-    --lateral-sobre: rgb(255 255 255 / .08);
-    --aviso: #5a2547;
-    --sombra: 0 12px 40px rgb(0 0 0 / .55);
-  }
+[data-modo="escuro"] {
+  color-scheme: dark;
+  --perigo: #ff9a90;
+  --certo: #86d3a6;
+  --lateral-sobre: rgb(255 255 255 / .08);
+  --sombra: 0 12px 40px rgb(0 0 0 / .55);
 }
 
 * { box-sizing: border-box; }

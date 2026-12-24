@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Meu Acervo</title>
-  <meta name="theme-color" content="#efa2d6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#38182d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#efa2d6">
   <link rel="manifest" href="/app.webmanifest">
   <link rel="apple-touch-icon" href="/icones/180.png">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/temas.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/componentes.css">
   <link rel="stylesheet" href="css/login.css">
   <link rel="stylesheet" href="css/acervo.css">
+  <script src="js/tema.js"></script>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -46,7 +47,10 @@
       <h1 class="marca">Meu Acervo</h1>
       <nav id="categorias" class="categorias" aria-label="Categorias"></nav>
       <div class="conta">
-        <span id="nome-usuario"></span>
+        <button id="abrir-perfil" class="discreto" title="Perfil e tema" aria-label="Perfil e tema">
+          <svg class="icone" aria-hidden="true"><use href="#i-perfil"/></svg>
+          <span>Perfil</span>
+        </button>
         <button id="instalar" class="discreto" hidden>Instalar</button>
         <button id="sair" class="discreto">Sair</button>
       </div>
@@ -120,6 +124,32 @@
     </div>
   </dialog>
 
+  <dialog id="perfil" class="janela janela-pequena" aria-labelledby="perfil-titulo">
+    <header>
+      <h2 id="perfil-titulo">Perfil</h2>
+      <button type="button" id="fechar-perfil" class="so-icone" aria-label="Fechar">
+        <svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg>
+      </button>
+    </header>
+    <p id="perfil-nome" class="perfil-nome"></p>
+    <form id="form-tema">
+      <fieldset class="escolhas">
+        <legend>Cor</legend>
+        <label><input type="radio" name="cor" value="rosa"><span class="amostra" data-cor="rosa"></span>Rosa</label>
+        <label><input type="radio" name="cor" value="azul"><span class="amostra" data-cor="azul"></span>Azul</label>
+        <label><input type="radio" name="cor" value="verde"><span class="amostra" data-cor="verde"></span>Verde</label>
+        <label><input type="radio" name="cor" value="grafite"><span class="amostra" data-cor="grafite"></span>Grafite</label>
+      </fieldset>
+      <fieldset class="escolhas escolhas-modo">
+        <legend>Modo</legend>
+        <label><input type="radio" name="modo" value="auto">Automático</label>
+        <label><input type="radio" name="modo" value="claro">Claro</label>
+        <label><input type="radio" name="modo" value="escuro">Escuro</label>
+      </fieldset>
+      <small class="suave">A escolha vale só neste aparelho. No automático, segue o tema do sistema.</small>
+    </form>
+  </dialog>
+
   <dialog id="confirmar" class="janela janela-pequena" aria-labelledby="confirmar-titulo">
     <form method="dialog">
       <h2 id="confirmar-titulo"></h2>
@@ -139,6 +169,7 @@
     <symbol id="i-ver" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11.5M7.5 11l4.5 4.5 4.5-4.5M4 15v4.5h16V15"/></symbol>
     <symbol id="i-excluir" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.3 10.5V16m3.4-5.5V16"/></symbol>
+    <symbol id="i-perfil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c.8-4 4-6 8-6s7.2 2 8 6"/></symbol>
     <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
 </body>

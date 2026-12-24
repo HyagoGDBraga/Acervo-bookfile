@@ -1,0 +1,138 @@
+/* Um bloco por cor e modo. Quem escolhe é js/tema.js, pelos atributos do <html>. */
+
+:root,
+[data-cor="rosa"] {
+  --fundo: #fcf6fa;
+  --superficie: #ffffff;
+  --texto: #331529;
+  --suave: #755769;
+  --borda: #ecd5e3;
+  --cor: #8a2a68;
+  --cor-forte: #6d1d51;
+  --sobre-cor: #ffffff;
+  --realce: #fbe6f4;
+  --lateral: #efa2d6;
+  --lateral-texto: #451a37;
+  --lateral-forte: #331529;
+  --lateral-ativa: #fdeef8;
+  --aviso: #451a37;
+}
+
+[data-modo="escuro"] {
+  --fundo: #1a1117;
+  --superficie: #261a22;
+  --texto: #f6e9f1;
+  --suave: #c0a3b4;
+  --borda: #443040;
+  --cor: #efa2d6;
+  --cor-forte: #f6c0e4;
+  --sobre-cor: #331529;
+  --realce: #3b2434;
+  --lateral: #38182d;
+  --lateral-texto: #f0d3e5;
+  --lateral-forte: #ffffff;
+  --lateral-ativa: #6a2c55;
+  --aviso: #5a2547;
+}
+
+[data-cor="azul"] {
+  --fundo: #f4f7fd;
+  --superficie: #ffffff;
+  --texto: #17233f;
+  --suave: #55617e;
+  --borda: #d3dcef;
+  --cor: #2a4fa8;
+  --cor-forte: #1f3d86;
+  --sobre-cor: #ffffff;
+  --realce: #e6edfc;
+  --lateral: #a9c4f5;
+  --lateral-texto: #1f3158;
+  --lateral-forte: #17233f;
+  --lateral-ativa: #eef4ff;
+  --aviso: #1f3158;
+}
+
+[data-cor="azul"][data-modo="escuro"] {
+  --fundo: #10141d;
+  --superficie: #1a202d;
+  --texto: #e8edf8;
+  --suave: #a3b0cb;
+  --borda: #303a50;
+  --cor: #a9c4f5;
+  --cor-forte: #c6d9fa;
+  --sobre-cor: #17233f;
+  --realce: #26334f;
+  --lateral: #172443;
+  --lateral-texto: #d5e0f6;
+  --lateral-forte: #ffffff;
+  --lateral-ativa: #2f4a86;
+  --aviso: #2a3f70;
+}
+
+[data-cor="verde"] {
+  --fundo: #f4f9f4;
+  --superficie: #ffffff;
+  --texto: #17301f;
+  --suave: #53695a;
+  --borda: #d0e2d4;
+  --cor: #226640;
+  --cor-forte: #194f31;
+  --sobre-cor: #ffffff;
+  --realce: #e2f3e6;
+  --lateral: #a5d8b3;
+  --lateral-texto: #1f4a2e;
+  --lateral-forte: #17301f;
+  --lateral-ativa: #edf9f0;
+  --aviso: #1f4a2e;
+}
+
+[data-cor="verde"][data-modo="escuro"] {
+  --fundo: #101712;
+  --superficie: #19231c;
+  --texto: #e7f2ea;
+  --suave: #a2b8a8;
+  --borda: #2f4035;
+  --cor: #a5d8b3;
+  --cor-forte: #c3e7cd;
+  --sobre-cor: #17301f;
+  --realce: #24392b;
+  --lateral: #16301f;
+  --lateral-texto: #d3ead9;
+  --lateral-forte: #ffffff;
+  --lateral-ativa: #2c5c3d;
+  --aviso: #265036;
+}
+
+[data-cor="grafite"] {
+  --fundo: #f6f6f7;
+  --superficie: #ffffff;
+  --texto: #222327;
+  --suave: #5f6168;
+  --borda: #dcdde1;
+  --cor: #3b3d45;
+  --cor-forte: #26272d;
+  --sobre-cor: #ffffff;
+  --realce: #e9eaed;
+  --lateral: #d3d5da;
+  --lateral-texto: #35373e;
+  --lateral-forte: #222327;
+  --lateral-ativa: #fafafb;
+  --aviso: #35373e;
+}
+
+[data-cor="grafite"][data-modo="escuro"] {
+  --fundo: #131315;
+  --superficie: #1d1e21;
+  --texto: #eeeeef;
+  --suave: #abadb4;
+  --borda: #37383d;
+  --cor: #d3d5da;
+  --cor-forte: #e8e9ec;
+  --sobre-cor: #222327;
+  --realce: #303136;
+  --lateral: #222327;
+  --lateral-texto: #dcdde1;
+  --lateral-forte: #ffffff;
+  --lateral-ativa: #45474f;
+  --aviso: #3b3d45;
+}
