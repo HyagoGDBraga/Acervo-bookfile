@@ -54,6 +54,16 @@ button.so-icone.perigo:hover { color: var(--perigo); }
 .janela-pequena h2, .janela-pequena p { overflow-wrap: anywhere; }
 .acoes { display: flex; justify-content: flex-end; gap: .5rem; }
 
+/* Prévia */
+.janela-previa { width: min(1100px, calc(100vw - 32px)); height: calc(100dvh - 32px); }
+.janela-previa[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.janela-previa h2 { font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.previa-corpo { display: grid; min-height: 0; background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; }
+.previa-corpo iframe { width: 100%; height: 100%; border: 0; }
+.previa-corpo img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.previa-corpo pre { margin: 0; padding: 1rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.previa-aviso { place-self: center; padding: 1rem; text-align: center; color: var(--suave); }
+
 /* Envio */
 .soltar {
   position: relative;

@@ -16,7 +16,17 @@ export function criarApp({ config, usuarios, arquivos, storage, saude = async ()
   const app = express();
   app.set('trust proxy', config.proxies ?? 0);
 
-  app.use(helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } } }));
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        upgradeInsecureRequests: null,
+        // A prévia baixa o arquivo do Supabase e mostra a partir da memória (blob:).
+        connectSrc: ["'self'", ...(config.supabaseUrl ? [new URL(config.supabaseUrl).origin] : [])],
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        frameSrc: ['blob:'],
+      },
+    },
+  }));
   app.use(express.json({ limit: '10kb' }));
   app.use(express.static(PUBLIC));
 

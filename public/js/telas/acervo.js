@@ -4,6 +4,7 @@ import { confirmar } from '../componentes/confirmar.js';
 import { abrirEnvio, envioEmAndamento, iniciarEnvio } from '../componentes/envio.js';
 import { filtroCategorias, filtroSeries } from '../componentes/filtros.js';
 import { criarItem } from '../componentes/item.js';
+import { abrirPrevia, iniciarPrevia } from '../componentes/previa.js';
 import { $, el } from '../dom.js';
 import { contarPor, ordenar, plural } from '../formato.js';
 import { sessao } from '../sessao.js';
@@ -67,7 +68,7 @@ function desenhar() {
   const itens = visiveis();
   desenharResumo(itens.length);
   $('lista').replaceChildren(...itens.map((item) =>
-    criarItem(item, opcoes, { aoAlterar: alterar, aoBaixar: baixar, aoExcluir: excluir })));
+    criarItem(item, opcoes, { aoAlterar: alterar, aoVer: ver, aoBaixar: baixar, aoExcluir: excluir })));
   $('vazio').hidden = itens.length > 0;
   if (!itens.length) desenharVazio();
 }
@@ -117,6 +118,8 @@ async function baixar(item) {
   }
 }
 
+const ver = (item) => abrirPrevia(item, { aoBaixar: baixar });
+
 async function excluir(item) {
   const certeza = await confirmar({
     titulo: 'Excluir este arquivo?',
@@ -154,6 +157,7 @@ export async function abrirAcervo() {
   $('ordem').value = estado.ordem;
   $('busca').value = '';
   ligarControles();
+  iniciarPrevia();
   iniciarEnvio({ opcoes, aoGuardar: carregar });
   await carregar();
 }

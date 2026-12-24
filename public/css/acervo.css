@@ -53,7 +53,8 @@
 }
 .item + .item { border-top: 1px solid var(--borda); }
 .item .info { display: grid; }
-.item .nome { font-weight: 600; overflow-wrap: anywhere; }
+.item .nome { display: block; min-height: 0; padding: 0; text-align: left; white-space: normal; background: none; border: 0; border-radius: 2px; font-weight: 600; overflow-wrap: anywhere; }
+.item .nome:hover { color: var(--cor); text-decoration: underline; }
 .item small { color: var(--suave); }
 .item select { width: 100%; background: transparent; border-color: transparent; text-overflow: ellipsis; }
 .item select:hover, .item select:focus { border-color: var(--borda); background: var(--superficie); }
@@ -90,4 +91,5 @@
   .categorias button { flex: none; }
   .topo { flex-direction: column; }
   .busca { flex: none; }
+  .item .ver { display: none; } /* no celular, toque no nome */
 }

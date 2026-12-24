@@ -14,6 +14,8 @@ export function storageSupabase(supabase, bucket) {
       conferir(await pasta().upload(caminho, buffer, { contentType: tipo })),
     linkDownload: async (caminho, nome) =>
       conferir(await pasta().createSignedUrl(caminho, VALIDADE_DO_LINK, { download: nome })).signedUrl,
+    linkPrevia: async (caminho) =>
+      conferir(await pasta().createSignedUrl(caminho, VALIDADE_DO_LINK)).signedUrl,
     apagar: async (caminho) => conferir(await pasta().remove([caminho])),
     verificar: async () => conferir(await supabase.storage.getBucket(bucket)),
     async criarBucketSeFaltar() {

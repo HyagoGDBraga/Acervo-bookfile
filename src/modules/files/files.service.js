@@ -78,6 +78,11 @@ export function servicoArquivos({ arquivos, storage }) {
       return storage.linkDownload(item.caminho, item.nome);
     },
 
+    async linkPrevia(usuarioId, id) {
+      const item = await buscarMeu(usuarioId, id);
+      return storage.linkPrevia(item.caminho);
+    },
+
     async alterar(usuarioId, id, dados = {}) {
       const item = await buscarMeu(usuarioId, id);
       const mudancas = {};

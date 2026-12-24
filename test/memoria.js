@@ -34,6 +34,7 @@ export function emMemoria() {
     storage: {
       enviar: async (c, b) => { blobs.set(c, b); },
       linkDownload: async (c, nome) => `https://exemplo.test/${c}?download=${encodeURIComponent(nome)}`,
+      linkPrevia: async (c) => `https://exemplo.test/${c}`,
       apagar: async (c) => { blobs.delete(c); },
     },
   };

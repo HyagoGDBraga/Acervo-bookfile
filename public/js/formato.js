@@ -18,6 +18,23 @@ export function tipoDe(nome) {
   return { rotulo: extensao.toUpperCase(), grupo };
 }
 
+const PREVIAS = { pdf: 'pdf', png: 'imagem', jpg: 'imagem', jpeg: 'imagem', txt: 'texto' };
+
+// `tipo` é null quando o navegador não sabe mostrar o arquivo.
+export function previaDe(nome) {
+  const extensao = extensaoDe(nome);
+  return { extensao, tipo: PREVIAS[extensao] ?? null };
+}
+
+// Arquivos .txt antigos do Windows não são UTF-8 e apareceriam com acentos quebrados.
+export function decodificarTexto(bytes) {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
 export const formatarTamanho = (bytes) => (bytes < MB
   ? `${Math.ceil(bytes / KB)} KB`
   : `${(bytes / MB).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`);

@@ -64,7 +64,7 @@ um proxy: aumente `TRUST_PROXY` em 1 e repita.
       js/api.js          toda conversa com o servidor
       js/formato.js      funções puras (tamanho, tipo, ordenação)
       js/telas/          login e acervo
-      js/componentes/    lista, filtros, envio, confirmação e avisos
+      js/componentes/    lista, filtros, envio, prévia, confirmação e avisos
       css/
     test/
 
@@ -89,6 +89,7 @@ Nunca edite uma migração que já foi aplicada.
 | GET | /api/arquivos/opcoes | categorias, séries, extensões e tamanho máximo |
 | POST | /api/arquivos | upload (multipart, campo `arquivo`) |
 | GET | /api/arquivos/:id/download | link temporário |
+| GET | /api/arquivos/:id/previa | link temporário para ver sem baixar |
 | PATCH | /api/arquivos/:id | muda categoria ou série |
 | DELETE | /api/arquivos/:id | exclui |
 | GET | /api/saude | servidor no ar, e se banco e storage respondem (sem login) |

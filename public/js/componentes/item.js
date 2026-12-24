@@ -1,7 +1,7 @@
 import { el, icone, preencherSelect } from '../dom.js';
 import { formatarData, formatarTamanho, tipoDe } from '../formato.js';
 
-export function criarItem(item, opcoes, { aoAlterar, aoBaixar, aoExcluir }) {
+export function criarItem(item, opcoes, { aoAlterar, aoVer, aoBaixar, aoExcluir }) {
   const { rotulo, grupo } = tipoDe(item.nome);
 
   const seletor = (campo, rotuloCampo, valores) => {
@@ -32,12 +32,13 @@ export function criarItem(item, opcoes, { aoAlterar, aoBaixar, aoExcluir }) {
   return el('li', { className: 'item' },
     el('span', { className: `tipo tipo-${grupo}`, textContent: rotulo, 'aria-hidden': 'true' }),
     el('div', { className: 'info' },
-      el('span', { className: 'nome', textContent: item.nome }),
+      el('button', { type: 'button', className: 'nome', textContent: item.nome, title: 'Ver arquivo', onclick: () => aoVer(item) }),
       el('small', { textContent: `${formatarTamanho(item.tamanho)}, guardado em ${formatarData(item.criado_em)}` })),
     el('div', { className: 'ajustes' },
       seletor('categoria', 'Categoria', opcoes.categorias),
       seletor('serie', 'Série', opcoes.series)),
     el('div', { className: 'botoes' },
+      botao('ver', 'Ver', 'ver', aoVer),
       botao('baixar', 'Baixar', '', aoBaixar),
       botao('excluir', 'Excluir', 'perigo', aoExcluir)));
 }

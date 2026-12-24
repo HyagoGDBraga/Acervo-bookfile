@@ -101,6 +101,20 @@
     </form>
   </dialog>
 
+  <dialog id="previa" class="janela janela-previa" aria-labelledby="previa-titulo">
+    <header>
+      <h2 id="previa-titulo"></h2>
+      <button type="button" id="fechar-previa" class="so-icone" aria-label="Fechar">
+        <svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg>
+      </button>
+    </header>
+    <div id="previa-corpo" class="previa-corpo"></div>
+    <div class="acoes">
+      <button type="button" id="previa-aba">Abrir em nova aba</button>
+      <button type="button" id="previa-baixar" class="principal">Baixar</button>
+    </div>
+  </dialog>
+
   <dialog id="confirmar" class="janela janela-pequena" aria-labelledby="confirmar-titulo">
     <form method="dialog">
       <h2 id="confirmar-titulo"></h2>
@@ -117,6 +131,7 @@
   <svg hidden>
     <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
     <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M12 15.5V4m-4.5 4.5L12 4l4.5 4.5M4 15v4.5h16V15"/></symbol>
+    <symbol id="i-ver" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11.5M7.5 11l4.5 4.5 4.5-4.5M4 15v4.5h16V15"/></symbol>
     <symbol id="i-excluir" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.3 10.5V16m3.4-5.5V16"/></symbol>
     <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>

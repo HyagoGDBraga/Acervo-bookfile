@@ -22,6 +22,10 @@ export function rotasArquivos({ servico, maxMb }) {
     res.json({ url: await servico.linkDownload(req.usuarioId, req.params.id) });
   });
 
+  rotas.get('/:id/previa', async (req, res) => {
+    res.json({ url: await servico.linkPrevia(req.usuarioId, req.params.id) });
+  });
+
   rotas.patch('/:id', async (req, res) => {
     res.json(await servico.alterar(req.usuarioId, req.params.id, req.body));
   });

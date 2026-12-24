@@ -40,6 +40,21 @@ async function enviar(form, aoProgredir) {
   return xhr.status === 201 ? xhr.response : falhar(xhr.status, xhr.response);
 }
 
+const linkPrevia = async (id) => (await pedir(`/arquivos/${id}/previa`)).url;
+
+// Vai direto ao Supabase, sem o token do acervo.
+async function conteudo(id, signal) {
+  const url = await linkPrevia(id);
+  let res;
+  try {
+    res = await fetch(url, { signal });
+  } catch {
+    throw new Error(SEM_CONEXAO);
+  }
+  if (!res.ok) throw new Error('O arquivo não foi encontrado no armazenamento.');
+  return res.blob();
+}
+
 export const api = {
   entrar: (dados) => pedir('/auth/login', { metodo: 'POST', json: dados }),
   cadastrar: (dados) => pedir('/auth/cadastro', { metodo: 'POST', json: dados }),
@@ -48,5 +63,7 @@ export const api = {
   enviar,
   alterar: (id, mudancas) => pedir(`/arquivos/${id}`, { metodo: 'PATCH', json: mudancas }),
   excluir: (id) => pedir(`/arquivos/${id}`, { metodo: 'DELETE' }),
+  linkPrevia,
+  conteudo,
   linkDownload: async (id) => (await pedir(`/arquivos/${id}/download`)).url,
 };

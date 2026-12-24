@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contarPor, formatarTamanho, motivoRecusa, ordenar, tipoDe } from '../public/js/formato.js';
+import { contarPor, decodificarTexto, formatarTamanho, motivoRecusa, ordenar, previaDe, tipoDe } from '../public/js/formato.js';
 
 test('tipo e tamanho', () => {
   assert.deepEqual(tipoDe('Aula 1.final.PPTX'), { rotulo: 'PPTX', grupo: 'slides' });
@@ -27,4 +27,11 @@ test('recusa antes de enviar', () => {
   assert.match(motivoRecusa({ name: 'a.exe', size: 10 }, opcoes), /\.exe/);
   assert.match(motivoRecusa({ name: 'pasta', size: 0 }, opcoes), /sem extensão/);
   assert.match(motivoRecusa({ name: 'a.pdf', size: 2 ** 21 }, opcoes), /1 MB/);
+});
+
+test('prévia: tipos aceitos e acentos de arquivos antigos', () => {
+  assert.equal(previaDe('Prova.PDF').tipo, 'pdf');
+  assert.equal(previaDe('aula.pptx').tipo, null);
+  assert.equal(decodificarTexto(new TextEncoder().encode('avaliação')), 'avaliação');
+  assert.equal(decodificarTexto(Uint8Array.from([0xe7, 0xe3, 0x6f])), 'ção');
 });

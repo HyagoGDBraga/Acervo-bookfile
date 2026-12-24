@@ -85,6 +85,7 @@ test('busca sem acento e filtros', async () => {
 
 test('um usuário não acessa arquivo do outro', async () => {
   assert.equal((await chamar(`/api/arquivos/${id}/download`, { t: outro })).status, 404);
+  assert.equal((await chamar(`/api/arquivos/${id}/previa`, { t: outro })).status, 404);
   assert.equal((await chamar(`/api/arquivos/${id}`, { t: outro, method: 'DELETE' })).status, 404);
   assert.deepEqual(await (await chamar('/api/arquivos', { t: outro })).json(), []);
 });
@@ -92,6 +93,8 @@ test('um usuário não acessa arquivo do outro', async () => {
 test('download, mudança de categoria e exclusão', async () => {
   const link = await (await chamar(`/api/arquivos/${id}/download`, { t: token })).json();
   assert.match(link.url, /download=/);
+  const previa = await (await chamar(`/api/arquivos/${id}/previa`, { t: token })).json();
+  assert.doesNotMatch(previa.url, /download=/);
   const mudou = await chamar(`/api/arquivos/${id}`, { t: token, method: 'PATCH', json: { categoria: 'Livros' } });
   assert.equal((await mudou.json()).categoria, 'Livros');
   assert.equal((await chamar(`/api/arquivos/${id}`, { t: token, method: 'DELETE' })).status, 204);
