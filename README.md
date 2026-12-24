@@ -1,0 +1,100 @@
+# Meu Acervo
+
+Guarda e encontra materiais de aula por categoria e série.
+
+## Como rodar (Node 22 ou mais novo)
+
+1. Crie um projeto em https://supabase.com.
+2. No SQL Editor, rode o conteúdo de `supabase/schema.sql` (cria tabelas e bucket).
+3. Copie `.env.example` para `.env` e preencha.
+4. `npm install`
+5. `npm run dev` e abra http://localhost:3000 (reinicia sozinho quando o código do servidor muda; `npm start` roda sem isso)
+6. Clique em "Criar minha conta" e use o código de convite do `.env`.
+
+Testes (não precisam do Supabase): `npm test`
+
+## Rodar com Docker
+
+O projeto já inclui o front-end estático no mesmo processo Express da API. O Docker
+usa o `.env` do computador como configuração, sem copiar o arquivo para dentro da imagem.
+
+1. Preencha o `.env` com as credenciais reais do Supabase.
+2. Execute `docker compose up --build -d`.
+3. Abra http://localhost:3000.
+
+Comandos úteis:
+
+```bash
+docker compose ps
+docker compose logs -f acervo
+docker compose down
+```
+
+## Publicar no Render
+
+O `render.yaml` descreve o serviço; o Render monta a imagem pelo `Dockerfile`.
+
+1. Rode `supabase/schema.sql` no Supabase, se ainda não rodou.
+2. Suba o projeto para um repositório privado no GitHub (o `.env` fica de fora).
+3. No Render: New > Blueprint, escolha o repositório e preencha `SUPABASE_URL`,
+   `SUPABASE_SECRET_KEY` e `CODIGO_CONVITE`. O `JWT_SECRET` é gerado sozinho.
+4. Não defina `PORT`: o Render já define.
+
+No plano grátis, o serviço dorme após 15 minutos sem uso e leva cerca de 1 minuto
+para acordar. A memória é de 512 MB e cada envio passa por ela, então evite muitos
+arquivos grandes de várias pessoas ao mesmo tempo.
+
+Para conferir se o limite de login conta por pessoa: erre a senha uma vez no Wi-Fi e
+uma vez no 4G e compare o cabeçalho `X-RateLimit-Remaining` das respostas de
+`/api/auth/login`. Os dois devem mostrar 29. Se o segundo mostrar 28, o IP lido é o de
+um proxy: aumente `TRUST_PROXY` em 1 e repita.
+
+## Estrutura
+
+    src/
+      server.js          liga o Supabase e abre a porta
+      app.js             monta o Express (recebe as dependências)
+      config.js          lê e confere o .env
+      lib/               erros e respostas do Supabase
+      middleware/        login (JWT) e tratamento de erros
+      modules/auth/      cadastro e login
+      modules/files/     arquivos, categorias e tipos aceitos
+    public/              tela, sem etapa de build
+      js/main.js         decide qual tela aparece
+      js/api.js          toda conversa com o servidor
+      js/formato.js      funções puras (tamanho, tipo, ordenação)
+      js/telas/          login e acervo
+      js/componentes/    lista, filtros, envio, confirmação e avisos
+      css/
+    supabase/schema.sql
+    test/
+
+Em cada módulo de `src/modules/`: `routes` cuida do HTTP, `service` das regras,
+`repo` do banco e `storage` dos arquivos.
+
+## API
+
+| Método | Rota | O que faz |
+|---|---|---|
+| POST | /api/auth/cadastro | nome, email, senha, convite |
+| POST | /api/auth/login | email, senha |
+| GET | /api/arquivos?busca=&categoria=&serie= | lista |
+| GET | /api/arquivos/opcoes | categorias, séries, extensões e tamanho máximo |
+| POST | /api/arquivos | upload (multipart, campo `arquivo`) |
+| GET | /api/arquivos/:id/download | link temporário |
+| PATCH | /api/arquivos/:id | muda categoria ou série |
+| DELETE | /api/arquivos/:id | exclui |
+| GET | /api/saude | diz se o servidor está no ar (sem login) |
+
+As categorias ficam em `src/modules/files/categorias.js` e os tipos aceitos em `src/modules/files/tipos.js`.
+
+## Limites do plano grátis do Supabase (dezembro de 2026)
+
+- 50 MB por arquivo. PowerPoints maiores precisam ser reduzidos (no PowerPoint: compactar imagens) ou salvos em PDF.
+- 1 GB de armazenamento no total e 5 GB de tráfego.
+- O projeto pausa após 1 semana sem uso; reative pelo painel.
+- Sem backup automático: mantenha os originais no computador.
+
+## Publicar em outro lugar
+
+Use HTTPS. Atrás de um proxy, configure `TRUST_PROXY=1` no `.env`, para o limite de tentativas de login contar por pessoa.

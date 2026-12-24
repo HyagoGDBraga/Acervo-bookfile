@@ -1,0 +1,13 @@
+.login { display: grid; place-items: center; min-height: 100dvh; padding: 16px; background: var(--lateral); }
+.login-cartao {
+  display: grid;
+  gap: .9rem;
+  width: min(400px, 100%);
+  padding: 2rem;
+  background: var(--superficie);
+  border-radius: 14px;
+  box-shadow: var(--sombra);
+}
+.login-cartao h1 { font-size: 1.75rem; line-height: 1.2; }
+.login-cartao label { display: grid; gap: .25rem; }
+.login-cartao fieldset { display: grid; gap: .9rem; }

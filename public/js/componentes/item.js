@@ -1,0 +1,43 @@
+import { el, icone, preencherSelect } from '../dom.js';
+import { formatarData, formatarTamanho, tipoDe } from '../formato.js';
+
+export function criarItem(item, opcoes, { aoAlterar, aoBaixar, aoExcluir }) {
+  const { rotulo, grupo } = tipoDe(item.nome);
+
+  const seletor = (campo, rotuloCampo, valores) => {
+    const select = el('select', { 'aria-label': `${rotuloCampo} de ${item.nome}` });
+    preencherSelect(select, valores, { valor: item[campo] });
+    select.onchange = async () => {
+      select.disabled = true;
+      await aoAlterar(item, { [campo]: select.value });
+      select.value = item[campo]; // se a alteração falhou, volta ao valor anterior
+      select.disabled = false;
+    };
+    return select;
+  };
+
+  const botao = (nome, rotuloBotao, classe, acao) => el('button', {
+    type: 'button',
+    className: `so-icone ${classe}`,
+    title: rotuloBotao,
+    'aria-label': `${rotuloBotao} ${item.nome}`,
+    onclick: async (ev) => {
+      const alvo = ev.currentTarget;
+      alvo.disabled = true;
+      await acao(item);
+      alvo.disabled = false;
+    },
+  }, icone(nome));
+
+  return el('li', { className: 'item' },
+    el('span', { className: `tipo tipo-${grupo}`, textContent: rotulo, 'aria-hidden': 'true' }),
+    el('div', { className: 'info' },
+      el('span', { className: 'nome', textContent: item.nome }),
+      el('small', { textContent: `${formatarTamanho(item.tamanho)}, guardado em ${formatarData(item.criado_em)}` })),
+    el('div', { className: 'ajustes' },
+      seletor('categoria', 'Categoria', opcoes.categorias),
+      seletor('serie', 'Série', opcoes.series)),
+    el('div', { className: 'botoes' },
+      botao('baixar', 'Baixar', '', aoBaixar),
+      botao('excluir', 'Excluir', 'perigo', aoExcluir)));
+}

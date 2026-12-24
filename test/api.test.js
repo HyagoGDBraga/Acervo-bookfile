@@ -1,0 +1,142 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { criarApp } from '../src/app.js';
+import { sugerirCategoria, sugerirSerie } from '../src/modules/files/categorias.js';
+import { emMemoria } from './memoria.js';
+
+const config = { jwtSecret: 'x'.repeat(40), codigoConvite: 'convite', maxMb: 1 };
+const mem = emMemoria();
+let servidor, base, token, outro, id;
+
+const chamar = (rota, { t, json, ...opts } = {}) =>
+  fetch(base + rota, {
+    ...opts,
+    headers: {
+      ...(t && { Authorization: `Bearer ${t}` }),
+      ...(json && { 'Content-Type': 'application/json' }),
+    },
+    body: json ? JSON.stringify(json) : opts.body,
+  });
+
+const enviar = (t, nome, conteudo, extra = {}) => {
+  const body = new FormData();
+  for (const [k, v] of Object.entries(extra)) body.append(k, v);
+  body.append('arquivo', new Blob([conteudo]), nome);
+  return chamar('/api/arquivos', { t, method: 'POST', body });
+};
+
+const cadastrar = async (email) => {
+  const res = await chamar('/api/auth/cadastro', {
+    method: 'POST', json: { email, senha: 'senha-segura', convite: 'convite' },
+  });
+  return (await res.json()).token;
+};
+
+before(async () => {
+  servidor = criarApp({ config, ...mem }).listen(0);
+  await new Promise((ok) => servidor.once('listening', ok));
+  base = `http://127.0.0.1:${servidor.address().port}`;
+});
+after(() => servidor.close());
+
+test('sugere categoria e série pelos nomes da foto', () => {
+  assert.equal(sugerirCategoria('2 BIMESTRE - PROVA 7 ANO - IDEA.pdf'), 'Provas e simulados');
+  assert.equal(sugerirCategoria('RECUPERAÇÃO 7º ANO.pdf'), 'Provas e simulados');
+  assert.equal(sugerirCategoria('atividade baquaqua - 7 ano.pdf'), 'Atividades');
+  assert.equal(sugerirCategoria('America espanhola.pptx'), 'Aulas e slides');
+  assert.equal(sugerirSerie('Renascimento - aula 7° ano - idea.pptx'), '7º ano');
+  assert.equal(sugerirSerie('povos pré colombianos.pptx'), 'Geral');
+});
+
+test('cadastro, login e proteção das rotas', async () => {
+  const sem = await chamar('/api/auth/cadastro', { method: 'POST', json: { email: 'a@a.com', senha: 'senha-segura' } });
+  assert.equal(sem.status, 403);
+  token = await cadastrar('isabella@exemplo.com');
+  outro = await cadastrar('outra@exemplo.com');
+  const ok = await chamar('/api/auth/login', { method: 'POST', json: { email: 'isabella@exemplo.com', senha: 'senha-segura' } });
+  assert.equal(ok.status, 200);
+  const errada = await chamar('/api/auth/login', { method: 'POST', json: { email: 'isabella@exemplo.com', senha: 'senha-errada' } });
+  assert.equal(errada.status, 401);
+  assert.equal((await chamar('/api/arquivos')).status, 401);
+  assert.equal((await chamar('/api/arquivos', { t: 'falso' })).status, 401);
+});
+
+test('upload com acento, duplicado, tipo e tamanho', async () => {
+  const res = await enviar(token, 'Colonização 7º ano - aula.pdf', 'conteudo');
+  assert.equal(res.status, 201);
+  const item = await res.json();
+  id = item.id;
+  assert.equal(item.nome, 'Colonização 7º ano - aula.pdf');
+  assert.equal(item.serie, '7º ano');
+  assert.equal(item.caminho, undefined);
+  assert.equal((await enviar(token, 'copia.pdf', 'conteudo')).status, 409);
+  assert.equal((await enviar(token, 'virus.exe', 'x')).status, 415);
+  assert.equal((await enviar(token, 'grande.pdf', Buffer.alloc(1024 * 1024 + 1))).status, 413);
+  assert.equal((await enviar(token, 'a.pdf', 'y', { categoria: 'inventada' })).status, 400);
+  assert.equal(mem.blobs.size, 1);
+});
+
+test('busca sem acento e filtros', async () => {
+  const achar = async (q) => (await (await chamar(`/api/arquivos?${q}`, { t: token })).json()).length;
+  assert.equal(await achar('busca=colonizacao'), 1);
+  assert.equal(await achar('serie=8%C2%BA%20ano'), 0);
+  assert.equal(await achar('categoria=Aulas%20e%20slides'), 1);
+});
+
+test('um usuário não acessa arquivo do outro', async () => {
+  assert.equal((await chamar(`/api/arquivos/${id}/download`, { t: outro })).status, 404);
+  assert.equal((await chamar(`/api/arquivos/${id}`, { t: outro, method: 'DELETE' })).status, 404);
+  assert.deepEqual(await (await chamar('/api/arquivos', { t: outro })).json(), []);
+});
+
+test('download, mudança de categoria e exclusão', async () => {
+  const link = await (await chamar(`/api/arquivos/${id}/download`, { t: token })).json();
+  assert.match(link.url, /download=/);
+  const mudou = await chamar(`/api/arquivos/${id}`, { t: token, method: 'PATCH', json: { categoria: 'Livros' } });
+  assert.equal((await mudou.json()).categoria, 'Livros');
+  assert.equal((await chamar(`/api/arquivos/${id}`, { t: token, method: 'DELETE' })).status, 204);
+  assert.equal(mem.blobs.size, 0);
+});
+
+test('saúde sem login e rota desconhecida em JSON', async () => {
+  assert.equal((await chamar('/api/saude')).status, 200);
+  const res = await chamar('/api/nada');
+  assert.equal(res.status, 404);
+  assert.equal((await res.json()).erro, 'Rota não encontrada.');
+});
+
+test('envios e cadastros simultâneos não duplicam', async () => {
+  const antes = mem.blobs.size;
+  const envios = await Promise.all([enviar(token, 'x.pdf', 'igual'), enviar(token, 'y.pdf', 'igual')]);
+  assert.deepEqual(envios.map((r) => r.status).sort(), [201, 409]);
+  assert.equal(mem.blobs.size, antes + 1);
+
+  const json = { email: 'dupla@exemplo.com', senha: 'senha-segura', convite: 'convite' };
+  const cadastros = await Promise.all([1, 2].map(() => chamar('/api/auth/cadastro', { method: 'POST', json })));
+  assert.deepEqual(cadastros.map((r) => r.status).sort(), [201, 409]);
+});
+
+test('formulário com campo errado é erro de quem enviou', async () => {
+  const body = new FormData();
+  body.append('outro', new Blob(['x']), 'a.pdf');
+  assert.equal((await chamar('/api/arquivos', { t: token, method: 'POST', body })).status, 400);
+});
+
+test('limite de tentativas conta por pessoa atrás do proxy e ignora acertos', async () => {
+  const app = criarApp({ config: { ...config, proxies: 1 }, ...mem }).listen(0);
+  await new Promise((ok) => app.once('listening', ok));
+  const entrar = async (ip, senha) => (await fetch(`http://127.0.0.1:${app.address().port}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip },
+    body: JSON.stringify({ email: 'isabella@exemplo.com', senha }),
+  })).status;
+  try {
+    assert.equal(await entrar('1.1.1.1', 'senha-segura'), 200);
+    // O começo do cabeçalho é forjado a cada tentativa; só o último IP vale.
+    for (let i = 0; i < 30; i++) assert.equal(await entrar(`9.9.9.${i}, 1.1.1.1`, 'curta'), 400);
+    assert.equal(await entrar('8.8.8.8, 1.1.1.1', 'curta'), 429);
+    assert.equal(await entrar('2.2.2.2', 'curta'), 400);
+  } finally {
+    app.close();
+  }
+});

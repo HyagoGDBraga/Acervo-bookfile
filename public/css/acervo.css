@@ -1,0 +1,93 @@
+.acervo { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100dvh; }
+
+/* Lateral */
+.lateral {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  height: 100dvh;
+  padding: 1.25rem .75rem;
+  background: var(--lateral);
+  color: var(--lateral-texto);
+}
+.lateral :focus-visible { outline-color: #fff; }
+.marca { padding: 0 .75rem; font-size: 1.35rem; color: #fff; }
+.categorias { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+.categorias button { justify-content: space-between; background: none; border-color: transparent; padding-inline: .75rem; }
+.categorias button:hover { background: rgb(255 255 255 / .08); }
+.categorias button[aria-pressed="true"] { background: var(--lateral-ativa); color: #fff; font-weight: 600; }
+.categorias .conta-itens { font-size: .875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.conta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-left: .75rem; }
+.conta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conta button.discreto { color: #fff; }
+.conta button.discreto:hover { background: rgb(255 255 255 / .08); }
+
+/* Conteúdo */
+.conteudo { width: 100%; max-width: 1180px; padding: 1.25rem clamp(16px, 3vw, 40px) 5rem; }
+.topo { display: flex; gap: .75rem; }
+.busca { position: relative; flex: 1; min-width: 0; }
+.busca .icone { position: absolute; left: .85rem; top: 50%; translate: 0 -50%; color: var(--suave); }
+.busca input { width: 100%; height: 48px; padding-left: 2.75rem; }
+.topo button { min-height: 48px; }
+
+.series { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+.series button { min-height: 36px; padding: .25rem .9rem; border-radius: 99px; }
+.series button[aria-pressed="true"] { background: var(--realce); border-color: var(--cor); color: var(--cor-forte); font-weight: 600; }
+
+.titulo-lista { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin: 1.75rem 0 .75rem; }
+.ordem { margin-left: auto; color: var(--suave); }
+.ordem select { margin-left: .35rem; color: var(--texto); }
+
+/* Lista */
+.lista { background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; }
+.lista:empty { display: none; }
+.lista[aria-busy="true"] { opacity: .6; }
+.item {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 190px 112px auto;
+  align-items: center;
+  gap: .75rem;
+  padding: .65rem .75rem .65rem 1rem;
+}
+.item + .item { border-top: 1px solid var(--borda); }
+.item .info { display: grid; }
+.item .nome { font-weight: 600; overflow-wrap: anywhere; }
+.item small { color: var(--suave); }
+.item select { width: 100%; background: transparent; border-color: transparent; text-overflow: ellipsis; }
+.item select:hover, .item select:focus { border-color: var(--borda); background: var(--superficie); }
+.item .botoes { display: flex; }
+
+.tipo { display: grid; place-items: center; height: 46px; border-radius: 6px; font-size: .75rem; font-weight: 700; color: #fff; background: #5a6b74; }
+.tipo-pdf { background: #b5352d; }
+.tipo-texto { background: #2563a8; }
+.tipo-slides { background: #b4501a; }
+.tipo-planilha { background: #21734a; }
+.tipo-imagem { background: #7a4a9c; }
+
+.vazio { display: grid; justify-items: center; gap: .75rem; padding: 4rem 1rem; text-align: center; }
+.vazio p { max-width: 46ch; color: var(--suave); }
+
+@media (max-width: 1080px) {
+  .item { grid-template-columns: 46px minmax(0, 1fr) auto; row-gap: .25rem; }
+  .item .info { grid-column: 2; grid-row: 1; }
+  .item .botoes { grid-column: 3; grid-row: 1; }
+  .item .ajustes { grid-column: 2 / -1; display: flex; gap: .25rem; margin-left: -.7rem; }
+  .item .ajustes select { width: auto; min-width: 0; }
+}
+@media (min-width: 1081px) {
+  .item .ajustes { display: contents; }
+}
+
+@media (max-width: 760px) {
+  .acervo { display: block; }
+  .lateral { position: static; display: grid; grid-template-columns: 1fr auto; gap: .5rem; height: auto; padding: .75rem 0 .5rem; }
+  .marca { align-self: center; padding-left: 16px; }
+  .conta { padding-right: 8px; }
+  .conta span { display: none; }
+  .categorias { grid-column: 1 / -1; grid-row: 2; flex-direction: row; overflow-x: auto; padding: 2px 16px 4px; }
+  .categorias button { flex: none; }
+  .topo { flex-direction: column; }
+  .busca { flex: none; }
+}

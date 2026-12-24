@@ -1,0 +1,25 @@
+# Blueprint do Render: no painel, New > Blueprint e escolha este repositório.
+services:
+  - type: web
+    name: acervo
+    runtime: docker
+    plan: free
+    # Não dá para mudar depois. Prefira a mais próxima da região do Supabase.
+    region: virginia
+    healthCheckPath: /api/saude
+    envVars:
+      # sync: false = o Render pede o valor no painel; nunca escreva aqui.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: CODIGO_CONVITE
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SUPABASE_BUCKET
+        value: materiais
+      - key: MAX_MB
+        value: "50"
+      - key: TRUST_PROXY
+        value: "1"

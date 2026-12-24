@@ -1,0 +1,98 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { ErroDuplicado, ErroHttp } from '../../lib/erros.js';
+import { CATEGORIAS, SERIES, normalizar, sugerirCategoria, sugerirSerie } from './categorias.js';
+import { identificarTipo } from './tipos.js';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Só estes campos saem para o navegador.
+const publico = ({ id, nome, categoria, serie, tamanho, criado_em }) =>
+  ({ id, nome, categoria, serie, tamanho, criado_em });
+
+// Vazio vira undefined; valor fora da lista é erro.
+const escolher = (valor, lista, campo) => {
+  if (!valor) return undefined;
+  if (!lista.includes(valor)) throw new ErroHttp(400, `${campo} inválida.`);
+  return valor;
+};
+const lerCategoria = (valor) => escolher(valor, CATEGORIAS, 'Categoria');
+const lerSerie = (valor) => escolher(valor, SERIES, 'Série');
+
+const jaGuardado = (item) => new ErroHttp(409, item
+  ? `Você já tem esse arquivo: "${item.nome}" (${item.categoria}, ${item.serie}).`
+  : 'Você já tem esse arquivo.');
+
+export function servicoArquivos({ arquivos, storage }) {
+  // Só devolve o arquivo se ele for do usuário logado.
+  const buscarMeu = async (usuarioId, id) => {
+    const item = UUID.test(id) && (await arquivos.porId(usuarioId, id));
+    if (!item) throw new ErroHttp(404, 'Arquivo não encontrado.');
+    return item;
+  };
+
+  return {
+    async listar(usuarioId, { categoria, serie, busca }) {
+      const lista = await arquivos.listar(usuarioId, {
+        categoria: lerCategoria(categoria),
+        serie: lerSerie(serie),
+        busca: busca ? normalizar(busca).slice(0, 100) : undefined,
+      });
+      return lista.map(publico);
+    },
+
+    async guardar(usuarioId, enviado, dados = {}) {
+      if (!enviado) throw new ErroHttp(400, 'Escolha um arquivo.');
+      const nome = enviado.originalname.normalize('NFC').slice(-200);
+      const { extensao, mime } = identificarTipo(nome);
+      if (!mime) throw new ErroHttp(415, `Tipo de arquivo não aceito: ${extensao || 'sem extensão'}.`);
+
+      const categoria = lerCategoria(dados.categoria) ?? sugerirCategoria(nome);
+      const serie = lerSerie(dados.serie) ?? sugerirSerie(nome);
+
+      const hash = createHash('sha256').update(enviado.buffer).digest('hex');
+      const repetido = await arquivos.porHash(usuarioId, hash);
+      if (repetido) throw jaGuardado(repetido);
+
+      const caminho = `${usuarioId}/${randomUUID()}${extensao}`;
+      await storage.enviar(caminho, enviado.buffer, mime);
+      try {
+        return publico(await arquivos.criar({
+          usuario_id: usuarioId,
+          nome,
+          nome_busca: normalizar(nome),
+          categoria,
+          serie,
+          tamanho: enviado.size,
+          hash,
+          caminho,
+        }));
+      } catch (erro) {
+        await storage.apagar(caminho).catch(console.error); // não deixa arquivo órfão
+        // O mesmo arquivo enviado duas vezes ao mesmo tempo: o banco barra o segundo.
+        throw erro instanceof ErroDuplicado ? jaGuardado() : erro;
+      }
+    },
+
+    async linkDownload(usuarioId, id) {
+      const item = await buscarMeu(usuarioId, id);
+      return storage.linkDownload(item.caminho, item.nome);
+    },
+
+    async alterar(usuarioId, id, dados = {}) {
+      const item = await buscarMeu(usuarioId, id);
+      const mudancas = {};
+      if (dados.categoria) mudancas.categoria = lerCategoria(dados.categoria);
+      if (dados.serie) mudancas.serie = lerSerie(dados.serie);
+      if (!Object.keys(mudancas).length) throw new ErroHttp(400, 'Nada para alterar.');
+      return publico(await arquivos.atualizar(usuarioId, item.id, mudancas));
+    },
+
+    // Storage primeiro: se o banco falhar depois, o item continua na lista
+    // e dá para excluir de novo.
+    async excluir(usuarioId, id) {
+      const item = await buscarMeu(usuarioId, id);
+      await storage.apagar(item.caminho);
+      await arquivos.apagar(usuarioId, item.id);
+    },
+  };
+}

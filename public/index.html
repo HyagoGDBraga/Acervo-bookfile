@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Meu Acervo</title>
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/login.css">
+  <link rel="stylesheet" href="css/acervo.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main id="tela-login" class="login" hidden>
+    <form id="form-login" class="login-cartao">
+      <h1>Meu Acervo</h1>
+      <p class="suave">Antes de criar, procure o que você já tem.</p>
+      <fieldset id="so-cadastro" hidden disabled>
+        <label>Nome <input name="nome" autocomplete="name" maxlength="80"></label>
+        <label>Código de convite <input name="convite" autocomplete="off" required></label>
+      </fieldset>
+      <label>E-mail <input name="email" type="email" autocomplete="email" required></label>
+      <label>Senha <input name="senha" type="password" minlength="8" autocomplete="current-password" required></label>
+      <p id="erro-login" class="erro" role="alert"></p>
+      <button id="botao-entrar" class="principal">Entrar</button>
+      <button type="button" id="alternar-cadastro" class="discreto">Criar minha conta</button>
+    </form>
+  </main>
+
+  <main id="tela-falha" class="login" hidden>
+    <div class="login-cartao">
+      <h1>Não deu para abrir o acervo</h1>
+      <p id="motivo-falha" class="suave"></p>
+      <button id="tentar-de-novo" class="principal">Tentar de novo</button>
+    </div>
+  </main>
+
+  <div id="tela-acervo" class="acervo" hidden>
+    <aside class="lateral">
+      <h1 class="marca">Meu Acervo</h1>
+      <nav id="categorias" class="categorias" aria-label="Categorias"></nav>
+      <div class="conta">
+        <span id="nome-usuario"></span>
+        <button id="sair" class="discreto">Sair</button>
+      </div>
+    </aside>
+
+    <main class="conteudo">
+      <div class="topo">
+        <label class="busca">
+          <svg class="icone" aria-hidden="true"><use href="#i-busca"/></svg>
+          <input id="busca" type="search" placeholder="Procurar por nome: colonização, prova..." aria-label="Procurar por nome">
+        </label>
+        <button id="abrir-envio" class="principal">
+          <svg class="icone" aria-hidden="true"><use href="#i-enviar"/></svg>
+          Guardar materiais
+        </button>
+      </div>
+
+      <div id="series" class="series" role="group" aria-label="Série"></div>
+
+      <div class="titulo-lista">
+        <h2 id="titulo-categoria"></h2>
+        <span id="resumo" class="suave" role="status"></span>
+        <label class="ordem">Ordenar por
+          <select id="ordem">
+            <option value="recentes">Mais recentes</option>
+            <option value="nome">Nome</option>
+            <option value="tamanho">Tamanho</option>
+          </select>
+        </label>
+      </div>
+
+      <ul id="lista" class="lista"></ul>
+      <div id="vazio" class="vazio" hidden></div>
+    </main>
+  </div>
+
+  <dialog id="envio" class="janela" aria-labelledby="envio-titulo">
+    <form id="form-envio">
+      <header>
+        <h2 id="envio-titulo">Guardar materiais</h2>
+        <button type="button" id="fechar-envio" class="so-icone" aria-label="Fechar">
+          <svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg>
+        </button>
+      </header>
+      <label class="soltar" id="soltar">
+        <input id="escolher" type="file" multiple>
+        <strong>Escolher arquivos</strong>
+        <span class="suave">ou arraste para cá</span>
+        <small id="limites" class="suave"></small>
+      </label>
+      <div class="destino">
+        <label>Categoria <select id="envio-categoria"></select></label>
+        <label>Série <select id="envio-serie"></select></label>
+      </div>
+      <ul id="fila" class="fila"></ul>
+      <button id="botao-enviar" class="principal" disabled>Enviar</button>
+    </form>
+  </dialog>
+
+  <dialog id="confirmar" class="janela janela-pequena" aria-labelledby="confirmar-titulo">
+    <form method="dialog">
+      <h2 id="confirmar-titulo"></h2>
+      <p id="confirmar-texto" class="suave"></p>
+      <div class="acoes">
+        <button value="nao" autofocus>Cancelar</button>
+        <button value="sim" id="confirmar-sim" class="perigo"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="avisos" class="avisos" role="status"></div>
+
+  <svg hidden>
+    <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M12 15.5V4m-4.5 4.5L12 4l4.5 4.5M4 15v4.5h16V15"/></symbol>
+    <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11.5M7.5 11l4.5 4.5 4.5-4.5M4 15v4.5h16V15"/></symbol>
+    <symbol id="i-excluir" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.3 10.5V16m3.4-5.5V16"/></symbol>
+    <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+</body>
+</html>

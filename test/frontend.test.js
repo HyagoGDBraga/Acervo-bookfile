@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { contarPor, formatarTamanho, motivoRecusa, ordenar, tipoDe } from '../public/js/formato.js';
+
+test('tipo e tamanho', () => {
+  assert.deepEqual(tipoDe('Aula 1.final.PPTX'), { rotulo: 'PPTX', grupo: 'slides' });
+  assert.deepEqual(tipoDe('coisas.zip'), { rotulo: 'ZIP', grupo: 'outro' });
+  assert.equal(formatarTamanho(1), '1 KB');
+  assert.equal(formatarTamanho(1.5 * 1024 * 1024), '1,5 MB');
+});
+
+test('ordena sem mudar a lista original e conta por campo', () => {
+  const itens = [
+    { nome: 'Aula 10', tamanho: 1, criado_em: '2026-01-02', serie: 'Geral' },
+    { nome: 'Aula 2', tamanho: 5, criado_em: '2026-01-01', serie: 'Geral' },
+  ];
+  assert.deepEqual(ordenar(itens, 'nome').map((i) => i.nome), ['Aula 2', 'Aula 10']);
+  assert.equal(ordenar(itens, 'recentes')[0].nome, 'Aula 10');
+  assert.equal(ordenar(itens, 'tamanho')[0].nome, 'Aula 2');
+  assert.equal(itens[0].nome, 'Aula 10');
+  assert.deepEqual(contarPor(itens, 'serie'), { Geral: 2 });
+});
+
+test('recusa antes de enviar', () => {
+  const opcoes = { extensoes: ['.pdf'], maxMb: 1 };
+  assert.equal(motivoRecusa({ name: 'a.PDF', size: 10 }, opcoes), null);
+  assert.match(motivoRecusa({ name: 'a.exe', size: 10 }, opcoes), /\.exe/);
+  assert.match(motivoRecusa({ name: 'pasta', size: 0 }, opcoes), /sem extensão/);
+  assert.match(motivoRecusa({ name: 'a.pdf', size: 2 ** 21 }, opcoes), /1 MB/);
+});
