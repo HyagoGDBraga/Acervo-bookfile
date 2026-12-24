@@ -4,8 +4,8 @@ services:
     name: acervo
     runtime: docker
     plan: free
-    # Não dá para mudar depois. Prefira a mais próxima da região do Supabase.
-    region: virginia
+    # Não dá para mudar depois. Mesma região do banco no Supabase (us-west-2).
+    region: oregon
     healthCheckPath: /api/saude
     envVars:
       # sync: false = o Render pede o valor no painel; nunca escreva aqui.

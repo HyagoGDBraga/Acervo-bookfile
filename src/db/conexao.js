@@ -6,7 +6,7 @@ import pg from 'pg';
 
 export const PASTA_MIGRACOES = fileURLToPath(new URL('./migracoes', import.meta.url));
 const CERTIFICADO = new URL('./prod-ca-2021.crt', import.meta.url); // CA oficial do Supabase
-const TRAVA = 7_202_612; // número qualquer, só precisa ser sempre o mesmo
+const TRAVA = 7_202_613; // número qualquer, só precisa ser sempre o mesmo
 
 export function conectar(databaseUrl) {
   const url = new URL(databaseUrl);
@@ -30,10 +30,14 @@ export function conectar(databaseUrl) {
       const cliente = await pool.connect();
       try {
         // Dois servidores iniciando juntos: o segundo espera o primeiro.
-        await cliente.query(`select pg_advisory_lock(${TRAVA})`);
+        // A trava vale só dentro da transação, para funcionar também no pooler da
+        // porta 6543, onde uma trava de sessão ficaria presa no banco.
+        await cliente.query('begin');
+        await cliente.query(`select pg_advisory_xact_lock(${TRAVA})`);
         await migrate(drizzle(cliente), { migrationsFolder: PASTA_MIGRACOES });
+        await cliente.query('commit');
       } finally {
-        cliente.release(true); // fechar a conexão também solta a trava
+        cliente.release(true); // fecha a conexão: se algo falhou, a transação é desfeita
       }
     },
   };
