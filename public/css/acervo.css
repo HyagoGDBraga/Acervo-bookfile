@@ -20,7 +20,8 @@
 .categorias button[aria-pressed="true"] { background: var(--lateral-ativa); color: var(--lateral-forte); font-weight: 600; }
 .categorias .conta-itens { font-size: .875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
 .conta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-left: .75rem; }
-.conta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conta button { padding-inline: .6rem; }
+.conta span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conta button.discreto { color: var(--lateral-forte); }
 .conta button.discreto:hover { background: var(--lateral-sobre); }
 

@@ -48,6 +48,24 @@ uma vez no 4G e compare o cabeçalho `X-RateLimit-Remaining` das respostas de
 `/api/auth/login`. Os dois devem mostrar 29. Se o segundo mostrar 28, o IP lido é o de
 um proxy: aumente `TRUST_PROXY` em 1 e repita.
 
+## Instalar como aplicativo
+
+Precisa do endereço com HTTPS (ou `localhost`). Os dados continuam no servidor.
+
+- Computador e Android (Chrome ou Edge): botão "Instalar", ao lado de "Sair".
+- iPhone e iPad: no Safari, Compartilhar > Adicionar à Tela de Início.
+
+## Instalador para Windows
+
+A pasta `desktop/` tem um aplicativo Electron que só abre o site do Render; não leva chaves nem arquivos.
+Mudanças no site aparecem nele sozinhas. Gere outro instalador só se mudar algo em `desktop/` ou o endereço (em `main.js`):
+
+```bash
+cd desktop
+npm install
+npm run instalador   # cria desktop/dist/Instalar-Meu-Acervo.exe
+```
+
 ## Estrutura
 
     src/

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Meu Acervo</title>
+  <style>
+    body { display: grid; place-content: center; gap: 1rem; min-height: 100vh; margin: 0; text-align: center; font: 1rem/1.45 "Segoe UI", system-ui, sans-serif; background: #efa2d6; color: #331529; }
+    h1, p { margin: 0; }
+    a { justify-self: center; padding: .6rem 1.2rem; border-radius: 8px; background: #8a2a68; color: #fff; font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>Sem conexão</h1>
+  <p>O acervo precisa de internet para abrir seus arquivos.</p>
+  <a id="tentar">Tentar de novo</a>
+  <script>document.getElementById('tentar').href = new URLSearchParams(location.search).get('site');</script>
+</body>
+</html>

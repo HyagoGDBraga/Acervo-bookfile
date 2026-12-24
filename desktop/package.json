@@ -1,0 +1,29 @@
+{
+  "name": "meu-acervo",
+  "productName": "Meu Acervo",
+  "version": "1.0.0",
+  "description": "Meu Acervo no computador",
+  "author": "Meu Acervo",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "instalador": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.meuacervo.desktop",
+    "files": ["main.js", "sem-conexao.html", "icone.png"],
+    "electronLanguages": ["pt-BR", "en-US"],
+    "win": { "icon": "icone.png" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Instalar-Meu-Acervo.${ext}"
+    }
+  }
+}

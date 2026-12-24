@@ -1,6 +1,7 @@
 import { quandoSessaoExpirar } from './api.js';
 import { interromperEnvio } from './componentes/envio.js';
 import { $ } from './dom.js';
+import { iniciarInstalacao } from './instalar.js';
 import { sessao } from './sessao.js';
 import { abrirAcervo } from './telas/acervo.js';
 import { iniciarLogin } from './telas/login.js';
@@ -28,6 +29,7 @@ async function abrir() {
 }
 
 quandoSessaoExpirar(() => sair('Sua sessão expirou. Entre de novo.'));
+iniciarInstalacao();
 iniciarLogin({ aoEntrar: abrir });
 $('sair').onclick = () => sair();
 $('tentar-de-novo').onclick = abrir;

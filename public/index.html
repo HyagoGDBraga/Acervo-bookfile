@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Meu Acervo</title>
+  <meta name="theme-color" content="#efa2d6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#38182d" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="apple-touch-icon" href="/icones/180.png">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/componentes.css">
@@ -43,6 +47,7 @@
       <nav id="categorias" class="categorias" aria-label="Categorias"></nav>
       <div class="conta">
         <span id="nome-usuario"></span>
+        <button id="instalar" class="discreto" hidden>Instalar</button>
         <button id="sair" class="discreto">Sair</button>
       </div>
     </aside>
