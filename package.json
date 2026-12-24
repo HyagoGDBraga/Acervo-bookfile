@@ -4,9 +4,10 @@
   "description": "Guarda e encontra materiais de aula por categoria e série",
   "main": "src/server.js",
   "scripts": {
-    "test": "node --test test/api.test.js test/config.test.js test/files.repo.test.js test/frontend.test.js",
     "dev": "node --watch --env-file=.env src/server.js",
-    "start": "node --env-file=.env src/server.js"
+    "start": "node --env-file=.env src/server.js",
+    "test": "node --test \"test/*.test.js\"",
+    "db:gerar": "drizzle-kit generate"
   },
   "keywords": [],
   "author": "",
@@ -15,15 +16,21 @@
     "@supabase/server": "^1.10.0",
     "@supabase/supabase-js": "^2.121.0",
     "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "pg": "^8.23.1"
   },
   "type": "module",
   "engines": {
     "node": ">=22"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "drizzle-kit": "^0.31.11"
+  }
 }

@@ -12,7 +12,7 @@ import { servicoArquivos } from './modules/files/files.service.js';
 const PUBLIC = fileURLToPath(new URL('../public', import.meta.url));
 
 // As dependências entram por parâmetro: os testes trocam o Supabase por memória.
-export function criarApp({ config, usuarios, arquivos, storage }) {
+export function criarApp({ config, usuarios, arquivos, storage, saude = async () => ({}) }) {
   const app = express();
   app.set('trust proxy', config.proxies ?? 0);
 
@@ -20,7 +20,8 @@ export function criarApp({ config, usuarios, arquivos, storage }) {
   app.use(express.json({ limit: '10kb' }));
   app.use(express.static(PUBLIC));
 
-  app.get('/api/saude', (req, res) => res.json({ ok: true }));
+  // Sempre 200 com o servidor no ar: reiniciar não conserta uma queda do Supabase.
+  app.get('/api/saude', async (req, res) => res.json({ ok: true, ...(await saude()) }));
   app.use('/api/auth', rotasAuth(servicoAuth({ config, usuarios })));
   app.use(
     '/api/arquivos',

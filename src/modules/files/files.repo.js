@@ -1,40 +1,42 @@
-import { conferir } from '../../lib/supabase.js';
-
-// O Supabase devolve no máximo 1000 linhas por consulta, sem avisar que cortou.
-const PAGINA = 1000;
+import { and, desc, eq, ilike } from 'drizzle-orm';
+import { executar } from '../../db/executar.js';
+import { arquivos } from '../../db/schema.js';
 
 const escaparLike = (texto) => texto.replace(/[\\%_]/g, '\\$&');
 
+// Toda consulta filtra pelo dono: ninguém alcança o arquivo de outra pessoa.
 export function repoArquivos(db) {
-  const tabela = () => db.from('arquivos');
-
-  const consulta = (usuarioId, { categoria, serie, busca }) => {
-    let q = tabela().select('*').eq('usuario_id', usuarioId);
-    if (categoria) q = q.eq('categoria', categoria);
-    if (serie) q = q.eq('serie', serie);
-    if (busca) q = q.ilike('nome_busca', `%${escaparLike(busca)}%`);
-    // O id desempata datas iguais; sem ele, as páginas poderiam repetir itens.
-    return q.order('criado_em', { ascending: false }).order('id');
+  const doUsuario = (usuarioId, ...filtros) => and(eq(arquivos.usuario_id, usuarioId), ...filtros);
+  const buscarUm = async (filtro) => {
+    const [item] = await executar(db.select().from(arquivos).where(filtro));
+    return item ?? null;
   };
 
   return {
-    async listar(usuarioId, filtros) {
-      const itens = [];
-      for (;;) {
-        const inicio = itens.length;
-        const pagina = conferir(await consulta(usuarioId, filtros).range(inicio, inicio + PAGINA - 1));
-        itens.push(...pagina);
-        if (pagina.length < PAGINA) return itens;
-      }
+    listar: (usuarioId, { categoria, serie, busca }) => executar(
+      db.select().from(arquivos)
+        .where(doUsuario(
+          usuarioId,
+          categoria && eq(arquivos.categoria, categoria),
+          serie && eq(arquivos.serie, serie),
+          busca && ilike(arquivos.nome_busca, `%${escaparLike(busca)}%`),
+        ))
+        .orderBy(desc(arquivos.criado_em)),
+    ),
+    porId: (usuarioId, id) => buscarUm(doUsuario(usuarioId, eq(arquivos.id, id))),
+    porHash: (usuarioId, hash) => buscarUm(doUsuario(usuarioId, eq(arquivos.hash, hash))),
+    async criar(dados) {
+      const [item] = await executar(db.insert(arquivos).values(dados).returning());
+      return item;
     },
-    porId: async (usuarioId, id) =>
-      conferir(await tabela().select('*').eq('usuario_id', usuarioId).eq('id', id).maybeSingle()),
-    porHash: async (usuarioId, hash) =>
-      conferir(await tabela().select('*').eq('usuario_id', usuarioId).eq('hash', hash).maybeSingle()),
-    criar: async (item) => conferir(await tabela().insert(item).select().single()),
-    atualizar: async (usuarioId, id, mudancas) =>
-      conferir(await tabela().update(mudancas).eq('usuario_id', usuarioId).eq('id', id).select().single()),
-    apagar: async (usuarioId, id) =>
-      conferir(await tabela().delete().eq('usuario_id', usuarioId).eq('id', id)),
+    async atualizar(usuarioId, id, mudancas) {
+      const [item] = await executar(
+        db.update(arquivos).set(mudancas).where(doUsuario(usuarioId, eq(arquivos.id, id))).returning(),
+      );
+      return item;
+    },
+    async apagar(usuarioId, id) {
+      await executar(db.delete(arquivos).where(doUsuario(usuarioId, eq(arquivos.id, id))));
+    },
   };
 }

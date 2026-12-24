@@ -1,9 +1,16 @@
-import { conferir } from '../../lib/supabase.js';
+import { eq } from 'drizzle-orm';
+import { executar } from '../../db/executar.js';
+import { usuarios } from '../../db/schema.js';
 
 export function repoUsuarios(db) {
-  const tabela = () => db.from('usuarios');
   return {
-    porEmail: async (email) => conferir(await tabela().select('*').eq('email', email).maybeSingle()),
-    criar: async (usuario) => conferir(await tabela().insert(usuario).select().single()),
+    async porEmail(email) {
+      const [usuario] = await executar(db.select().from(usuarios).where(eq(usuarios.email, email)));
+      return usuario ?? null;
+    },
+    async criar(dados) {
+      const [usuario] = await executar(db.insert(usuarios).values(dados).returning());
+      return usuario;
+    },
   };
 }

@@ -1,4 +1,4 @@
-const OBRIGATORIAS = ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'JWT_SECRET', 'CODIGO_CONVITE'];
+const OBRIGATORIAS = ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'DATABASE_URL', 'JWT_SECRET', 'CODIGO_CONVITE'];
 
 function inteiro(env, nome, padrao, minimo) {
   if (!env[nome]) return padrao;
@@ -12,13 +12,20 @@ function inteiro(env, nome, padrao, minimo) {
 export function carregarConfig(env = process.env) {
   const faltando = OBRIGATORIAS.filter((k) => !env[k]);
   if (faltando.length) throw new Error(`Faltam variáveis no .env: ${faltando.join(', ')}`);
-  if (env.JWT_SECRET.length < 32) throw new Error('JWT_SECRET precisa ter pelo menos 32 caracteres.');
+  if (env.JWT_SECRET.length < 32) {
+    throw new Error(`JWT_SECRET precisa ter pelo menos 32 caracteres (foram lidos ${env.JWT_SECRET.length}). O .env foi salvo?`);
+  }
+
+  if (!/^postgres(ql)?:\/\//.test(env.DATABASE_URL) || !URL.canParse(env.DATABASE_URL)) {
+    throw new Error('DATABASE_URL inválida. Se a senha tiver símbolos como @, # ou /, troque por uma só com letras e números.');
+  }
 
   return {
     porta: inteiro(env, 'PORT', 3000, 1),
     supabaseUrl: env.SUPABASE_URL,
     supabaseKey: env.SUPABASE_SECRET_KEY,
-    bucket: env.SUPABASE_BUCKET || 'materiais',
+    databaseUrl: env.DATABASE_URL,
+    bucket: env.SUPABASE_BUCKET || 'acervo-files',
     jwtSecret: env.JWT_SECRET,
     codigoConvite: env.CODIGO_CONVITE,
     maxMb: inteiro(env, 'MAX_MB', 50, 1),

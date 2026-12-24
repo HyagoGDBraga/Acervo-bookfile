@@ -5,8 +5,8 @@ Guarda e encontra materiais de aula por categoria e série.
 ## Como rodar (Node 22 ou mais novo)
 
 1. Crie um projeto em https://supabase.com.
-2. No SQL Editor, rode o conteúdo de `supabase/schema.sql` (cria tabelas e bucket).
-3. Copie `.env.example` para `.env` e preencha.
+2. No painel, em Connect > Session pooler, copie a conexão do Postgres.
+3. Copie `.env.example` para `.env` e preencha. As tabelas e o bucket são criados ao iniciar.
 4. `npm install`
 5. `npm run dev` e abra http://localhost:3000 (reinicia sozinho quando o código do servidor muda; `npm start` roda sem isso)
 6. Clique em "Criar minha conta" e use o código de convite do `.env`.
@@ -34,11 +34,10 @@ docker compose down
 
 O `render.yaml` descreve o serviço; o Render monta a imagem pelo `Dockerfile`.
 
-1. Rode `supabase/schema.sql` no Supabase, se ainda não rodou.
-2. Suba o projeto para um repositório privado no GitHub (o `.env` fica de fora).
-3. No Render: New > Blueprint, escolha o repositório e preencha `SUPABASE_URL`,
-   `SUPABASE_SECRET_KEY` e `CODIGO_CONVITE`. O `JWT_SECRET` é gerado sozinho.
-4. Não defina `PORT`: o Render já define.
+1. Suba o projeto para um repositório privado no GitHub (o `.env` fica de fora).
+2. No Render: New > Blueprint, escolha o repositório e preencha `SUPABASE_URL`,
+   `SUPABASE_SECRET_KEY`, `DATABASE_URL` e `CODIGO_CONVITE`. O `JWT_SECRET` é gerado sozinho.
+3. Não defina `PORT`: o Render já define.
 
 No plano grátis, o serviço dorme após 15 minutos sem uso e leva cerca de 1 minuto
 para acordar. A memória é de 512 MB e cada envio passa por ela, então evite muitos
@@ -55,7 +54,8 @@ um proxy: aumente `TRUST_PROXY` em 1 e repita.
       server.js          liga o Supabase e abre a porta
       app.js             monta o Express (recebe as dependências)
       config.js          lê e confere o .env
-      lib/               erros e respostas do Supabase
+      db/                tabelas (schema.js), conexão e migrações, com Drizzle
+      lib/               erros e health-check
       middleware/        login (JWT) e tratamento de erros
       modules/auth/      cadastro e login
       modules/files/     arquivos, categorias e tipos aceitos
@@ -66,11 +66,18 @@ um proxy: aumente `TRUST_PROXY` em 1 e repita.
       js/telas/          login e acervo
       js/componentes/    lista, filtros, envio, confirmação e avisos
       css/
-    supabase/schema.sql
     test/
 
 Em cada módulo de `src/modules/`: `routes` cuida do HTTP, `service` das regras,
 `repo` do banco e `storage` dos arquivos.
+
+## Mudar o banco
+
+1. Altere `src/db/schema.js`.
+2. Rode `npm run db:gerar -- --name descricao` e revise o SQL criado em `src/db/migracoes/`.
+3. Reinicie o servidor: a migração é aplicada sozinha, uma única vez.
+
+Nunca edite uma migração que já foi aplicada.
 
 ## API
 
@@ -84,7 +91,11 @@ Em cada módulo de `src/modules/`: `routes` cuida do HTTP, `service` das regras,
 | GET | /api/arquivos/:id/download | link temporário |
 | PATCH | /api/arquivos/:id | muda categoria ou série |
 | DELETE | /api/arquivos/:id | exclui |
-| GET | /api/saude | diz se o servidor está no ar (sem login) |
+| GET | /api/saude | servidor no ar, e se banco e storage respondem (sem login) |
+
+`/api/saude` responde 200 enquanto o servidor estiver no ar, por exemplo
+`{"ok":true,"banco":"ok","storage":"falha"}`. O motivo da falha aparece só no log do servidor.
+O resultado vale por 30 segundos.
 
 As categorias ficam em `src/modules/files/categorias.js` e os tipos aceitos em `src/modules/files/tipos.js`.
 
