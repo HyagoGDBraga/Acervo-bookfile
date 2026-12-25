@@ -1,28 +1,52 @@
 import { api } from '../api.js';
 import { avisar, avisarErro } from '../componentes/avisos.js';
 import { confirmar } from '../componentes/confirmar.js';
-import { abrirEnvio, atualizarSeriesDoEnvio, envioEmAndamento, iniciarEnvio } from '../componentes/envio.js';
+import { abrirEnvio, atualizarOpcoesDoEnvio, envioEmAndamento, iniciarEnvio } from '../componentes/envio.js';
+import { abrirEscolha, iniciarEscolha } from '../componentes/escolha.js';
 import { abrirEdicao, iniciarEdicao } from '../componentes/editar.js';
-import { filtroCategorias, filtroSeries } from '../componentes/filtros.js';
+import { filtroCategorias, filtroDisciplinas, filtroSeries } from '../componentes/filtros.js';
 import { criarItem } from '../componentes/item.js';
 import { iniciarPerfil } from '../componentes/perfil.js';
 import { abrirPrevia, iniciarPrevia } from '../componentes/previa.js';
-import { iniciarSeries } from '../componentes/series.js';
 import { $, el } from '../dom.js';
-import { contarPor, formatarTamanho, ordenar, plural, resumirAcervo } from '../formato.js';
+import { contarPor, formatarTamanho, lugarDe, ordenar, plural, resumirAcervo } from '../formato.js';
 
 const ESPERA_DA_BUSCA = 300;
 
-// `itens` já vem filtrado por busca e série. A categoria é filtrada aqui,
+// `itens` já vem filtrado por busca, série e disciplina. A categoria é filtrada aqui,
 // o que permite mostrar quantos arquivos há em cada uma.
 // `todos` é o acervo sem filtro nenhum, para os cartões de resumo.
-const estado = { todos: [], itens: [], categoria: '', serie: '', busca: '', ordem: 'recentes' };
-let opcoes; // `opcoes.series` traz só as séries em uso; `todasSeries`, a lista inteira
-let todasSeries;
+const estado = { todos: [], itens: [], categoria: '', serie: '', disciplina: '', busca: '', ordem: 'recentes' };
+// O que cada professor escolhe ver. Em `opcoes` ficam só os valores em uso; em `todas`, a lista inteira.
+const ESCOLHAS = {
+  disciplina: {
+    lista: 'disciplinas',
+    filtro: filtroDisciplinas,
+    titulo: 'Minhas disciplinas',
+    texto: 'Marque as disciplinas que você dá. As que já têm arquivos aparecem sempre.',
+    pronto: 'Disciplinas atualizadas.',
+    grupos: [['Disciplinas', /^(?!Sem disciplina$)/]],
+  },
+  serie: {
+    lista: 'series',
+    filtro: filtroSeries,
+    titulo: 'Minhas séries',
+    texto: 'Marque as séries que você quer ver. As que já têm arquivos aparecem sempre.',
+    pronto: 'Séries atualizadas.',
+    grupos: [
+      ['Fundamental, anos iniciais', /^[1-5]º ano$/],
+      ['Fundamental, anos finais', /^[6-9]º ano$/],
+      ['Ensino Médio', /EM$|^Ensino Médio$/],
+    ],
+  },
+};
+
+let opcoes;
 let perfil;
 let marcarCategoria;
-let marcarSerie;
 let ultimoPedido = 0;
+
+const semFiltros = () => !estado.serie && !estado.disciplina && !estado.busca;
 
 const visiveis = () => ordenar(
   estado.itens.filter((i) => !estado.categoria || i.categoria === estado.categoria),
@@ -30,13 +54,13 @@ const visiveis = () => ordenar(
 );
 
 function limparFiltros() {
-  Object.assign(estado, { categoria: '', serie: '', busca: '' });
+  Object.assign(estado, { categoria: '', serie: '', disciplina: '', busca: '' });
   $('busca').value = '';
   carregar();
 }
 
 function desenharVazio() {
-  const filtrando = estado.categoria || estado.serie || estado.busca;
+  const filtrando = estado.categoria || !semFiltros();
   $('vazio').replaceChildren(...(filtrando
     ? [
       el('h2', { textContent: 'Nenhum arquivo com esses filtros' }),
@@ -64,7 +88,7 @@ function desenharFalha(mensagem) {
 
 function desenharResumo(quantos) {
   marcarCategoria(estado.categoria, { '': estado.itens.length, ...contarPor(estado.itens, 'categoria') });
-  marcarSerie(estado.serie);
+  for (const [campo, e] of Object.entries(ESCOLHAS)) e.marcar(estado[campo]);
   $('titulo-categoria').textContent = estado.categoria || 'Tudo';
   $('resumo').textContent = plural(quantos, 'arquivo', 'arquivos');
 }
@@ -91,25 +115,40 @@ async function atualizarEspaco() {
   desenharCartoes();
 }
 
-// Mostra as séries escolhidas e as que já têm arquivo, para nada ficar escondido.
-function desenharSeries() {
-  const emUso = new Set([...perfil.series, estado.serie, ...[...estado.todos, ...estado.itens].map((i) => i.serie)]);
-  const series = todasSeries.filter((s) => emUso.has(s));
-  if (marcarSerie && series.join() === opcoes.series.join()) return;
-  opcoes.series = series;
-  marcarSerie = filtroSeries(series, (serie) => { estado.serie = serie; carregar(); });
-  atualizarSeriesDoEnvio(series);
+// Mostra o que o professor escolheu e o que já tem arquivo, para nada ficar escondido.
+function desenharEscolhas() {
+  for (const [campo, e] of Object.entries(ESCOLHAS)) {
+    const emUso = new Set([...perfil[e.lista], estado[campo], ...[...estado.todos, ...estado.itens].map((i) => i[campo])]);
+    const valores = e.todas.filter((v) => emUso.has(v));
+    if (e.marcar && valores.join() === opcoes[e.lista].join()) continue;
+    opcoes[e.lista] = valores;
+    e.marcar = e.filtro(valores, (valor) => { estado[campo] = valor; carregar(); });
+    atualizarOpcoesDoEnvio(campo, valores);
+  }
 }
 
-async function salvarSeries(series) {
-  perfil = await api.alterarPerfil({ series });
-  desenhar();
-  avisar('Séries atualizadas.');
+function ligarEscolhas() {
+  iniciarEscolha();
+  for (const e of Object.values(ESCOLHAS)) {
+    e.todas = opcoes[e.lista];
+    e.marcar = undefined;
+    $(`escolher-${e.lista}`).onclick = () => abrirEscolha({
+      titulo: e.titulo,
+      texto: e.texto,
+      grupos: e.grupos.map(([nome, regra]) => [nome, e.todas.filter((v) => regra.test(v))]),
+      marcadas: perfil[e.lista],
+      salvar: async (valores) => {
+        perfil = await api.alterarPerfil({ [e.lista]: valores });
+        desenhar();
+        avisar(e.pronto);
+      },
+    });
+  }
 }
 
 function desenhar() {
   desenharCartoes();
-  desenharSeries();
+  desenharEscolhas();
   const itens = visiveis();
   desenharResumo(itens.length);
   $('lista').replaceChildren(...itens.map((item) =>
@@ -122,10 +161,10 @@ async function carregar() {
   const pedido = ++ultimoPedido;
   $('lista').setAttribute('aria-busy', 'true');
   try {
-    const itens = await api.listar({ serie: estado.serie, busca: estado.busca });
+    const itens = await api.listar({ serie: estado.serie, disciplina: estado.disciplina, busca: estado.busca });
     if (pedido !== ultimoPedido) return; // chegou uma busca mais nova
     estado.itens = itens;
-    if (!estado.serie && !estado.busca) estado.todos = itens;
+    if (semFiltros()) estado.todos = itens;
     desenhar();
   } catch (erro) {
     if (pedido === ultimoPedido) desenharFalha(erro.message);
@@ -138,9 +177,9 @@ async function carregar() {
 async function aoGuardar() {
   atualizarEspaco();
   await carregar();
-  if (!estado.serie && !estado.busca) return;
+  if (semFiltros()) return;
   try {
-    estado.todos = await api.listar({ serie: '', busca: '' });
+    estado.todos = await api.listar({});
     desenhar();
   } catch { /* a lista já apareceu; o resumo se acerta na próxima carga */ }
 }
@@ -148,16 +187,17 @@ async function aoGuardar() {
 async function alterar(item, mudancas) {
   try {
     Object.assign(item, await api.alterar(item.id, mudancas));
-    avisar(`Movido para ${item.categoria}, ${item.serie}.`);
+    avisar(`Movido para ${lugarDe(item)}.`);
   } catch (erro) {
     avisarErro(erro.message);
     return;
   }
   // Troca pelo id: a lista pode ter sido recarregada durante a alteração.
-  // Com a série filtrada, o item também pode ter saído do resultado.
+  // Com série ou disciplina filtrada, o item também pode ter saído do resultado.
   estado.itens = estado.itens
     .map((i) => (i.id === item.id ? item : i))
-    .filter((i) => !estado.serie || i.serie === estado.serie);
+    .filter((i) => (!estado.serie || i.serie === estado.serie)
+      && (!estado.disciplina || i.disciplina === estado.disciplina));
   const itens = visiveis();
   // Só redesenha se o item saiu da lista, para manter o foco no seletor.
   if (itens.includes(item)) desenharResumo(itens.length);
@@ -179,7 +219,7 @@ const editar = (item) => abrirEdicao(item, opcoes);
 
 async function salvarEdicao(item, mudancas) {
   const salvo = await api.alterar(item.id, mudancas);
-  avisar(`Salvo em ${salvo.categoria}, ${salvo.serie}.`);
+  avisar(`Salvo em ${lugarDe(salvo)}.`);
   await carregar(); // o nome novo pode mudar a ordem e o resultado da busca
 }
 
@@ -218,14 +258,12 @@ function ligarControles() {
 
 export async function abrirAcervo() {
   [opcoes, perfil] = await Promise.all([api.opcoes(), api.perfil()]);
-  todasSeries = opcoes.series;
-  marcarSerie = undefined;
+  ligarEscolhas();
   $('ordem').value = estado.ordem;
   $('busca').value = '';
   ligarControles();
   iniciarEdicao({ aoSalvar: salvarEdicao });
   iniciarPerfil(perfil);
-  iniciarSeries({ todas: todasSeries, escolhidas: () => perfil.series, aoSalvar: salvarSeries });
   iniciarPrevia();
   iniciarEnvio({ opcoes, aoGuardar });
   atualizarEspaco();

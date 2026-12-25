@@ -12,6 +12,7 @@ export const usuarios = pgTable('usuarios', {
   senha_hash: text().notNull(),
   foto: text(), // data URL pequena, já reduzida pelo navegador
   series: text().array(), // null = ainda não escolheu; vale o padrão
+  disciplinas: text().array(),
   criado_em: criadoEm(),
 }).enableRLS();
 
@@ -22,6 +23,7 @@ export const arquivos = pgTable('arquivos', {
   nome_busca: text().notNull(),
   categoria: text().notNull(),
   serie: text().notNull(),
+  disciplina: text().notNull().default('Sem disciplina'),
   tamanho: bigint({ mode: 'number' }).notNull(),
   hash: text().notNull(),
   caminho: text().notNull().unique(),

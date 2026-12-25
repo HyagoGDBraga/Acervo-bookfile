@@ -11,6 +11,7 @@ export function abrirEdicao(item, opcoes) {
   $('editar-extensao').textContent = extensao;
   preencherSelect(campos.categoria, opcoes.categorias, { valor: item.categoria });
   preencherSelect(campos.serie, opcoes.series, { valor: item.serie });
+  preencherSelect(campos.disciplina, opcoes.disciplinas, { valor: item.disciplina });
   $('erro-editar').textContent = '';
   $('editar').showModal();
 }

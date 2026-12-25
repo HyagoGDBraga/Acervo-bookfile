@@ -74,6 +74,13 @@
       </div>
 
       <div class="series">
+        <div id="disciplinas" role="group" aria-label="Disciplina"></div>
+        <button type="button" id="escolher-disciplinas" class="discreto">
+          <svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>
+          Escolher disciplinas
+        </button>
+      </div>
+      <div class="series">
         <div id="series" role="group" aria-label="Série"></div>
         <button type="button" id="escolher-series" class="discreto">
           <svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>
@@ -121,6 +128,7 @@
       <div class="destino">
         <label>Categoria <select id="envio-categoria"></select></label>
         <label>Série <select id="envio-serie"></select></label>
+        <label>Disciplina <select id="envio-disciplina"></select></label>
       </div>
       <ul id="fila" class="fila"></ul>
       <button id="botao-enviar" class="principal" disabled>Enviar</button>
@@ -154,6 +162,7 @@
       </label>
       <label class="campo">Categoria <select name="categoria"></select></label>
       <label class="campo">Série <select name="serie"></select></label>
+      <label class="campo">Disciplina <select name="disciplina"></select></label>
       <p id="erro-editar" class="erro" role="alert"></p>
       <div class="acoes">
         <button type="button" id="cancelar-editar">Cancelar</button>
@@ -200,20 +209,20 @@
     </form>
   </dialog>
 
-  <dialog id="janela-series" class="janela janela-pequena" aria-labelledby="series-titulo">
-    <form id="form-series">
+  <dialog id="escolha" class="janela janela-pequena" aria-labelledby="escolha-titulo">
+    <form id="form-escolha">
       <header>
-        <h2 id="series-titulo">Minhas séries</h2>
-        <button type="button" id="fechar-series" class="so-icone" aria-label="Fechar">
+        <h2 id="escolha-titulo"></h2>
+        <button type="button" id="fechar-escolha" class="so-icone" aria-label="Fechar">
           <svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg>
         </button>
       </header>
-      <p class="suave">Marque as séries que você quer ver. As que já têm arquivos aparecem sempre.</p>
-      <div id="grupos-series" class="grupos-series"></div>
-      <p id="erro-series" class="erro" role="alert"></p>
+      <p id="escolha-texto" class="suave"></p>
+      <div id="escolha-grupos" class="escolha-grupos"></div>
+      <p id="erro-escolha" class="erro" role="alert"></p>
       <div class="acoes">
-        <button type="button" id="cancelar-series">Cancelar</button>
-        <button id="salvar-series" class="principal">Salvar</button>
+        <button type="button" id="cancelar-escolha">Cancelar</button>
+        <button id="salvar-escolha" class="principal">Salvar</button>
       </div>
     </form>
   </dialog>

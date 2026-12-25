@@ -63,6 +63,10 @@ export function resumirAcervo(itens, hoje = new Date()) {
 
 export const formatarData = (iso) => new Date(iso).toLocaleDateString('pt-BR');
 
+// "Sem disciplina" não ajuda ninguém a achar o arquivo, então fica de fora.
+export const lugarDe = ({ categoria, serie, disciplina }) =>
+  [categoria, serie, disciplina !== 'Sem disciplina' && disciplina].filter(Boolean).join(', ');
+
 export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 const COMPARAR = {

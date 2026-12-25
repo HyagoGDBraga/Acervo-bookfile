@@ -1,14 +1,15 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
 import { ErroDuplicado, ErroHttp } from '../../lib/erros.js';
-import { CATEGORIAS, SERIES, SERIES_PADRAO, normalizar, sugerirCategoria, sugerirSerie } from './categorias.js';
+import { CATEGORIAS, SERIES, normalizar, sugerirCategoria, sugerirSerie } from './categorias.js';
+import { DISCIPLINAS, sugerirDisciplina } from './disciplinas.js';
 import { identificarTipo } from './tipos.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Só estes campos saem para o navegador.
-const publico = ({ id, nome, categoria, serie, tamanho, criado_em }) =>
-  ({ id, nome, categoria, serie, tamanho, criado_em });
+const publico = ({ id, nome, categoria, serie, disciplina, tamanho, criado_em }) =>
+  ({ id, nome, categoria, serie, disciplina, tamanho, criado_em });
 
 // Vazio vira undefined; valor fora da lista é erro.
 const escolher = (valor, lista, campo) => {
@@ -18,6 +19,7 @@ const escolher = (valor, lista, campo) => {
 };
 const lerCategoria = (valor) => escolher(valor, CATEGORIAS, 'Categoria');
 const lerSerie = (valor) => escolher(valor, SERIES, 'Série');
+const lerDisciplina = (valor) => escolher(valor, DISCIPLINAS, 'Disciplina');
 
 // A extensão original é mantida: sem ela, o arquivo não abriria depois de baixado.
 const lerNome = (valor, nomeAtual) => {
@@ -40,15 +42,14 @@ export function servicoArquivos({ arquivos, storage, usuarios, espacoGb = 1 }) {
     return item;
   };
 
-  const seriesDe = async (usuarioId) => (await usuarios.porId(usuarioId))?.series ?? SERIES_PADRAO;
-
   return {
     espaco: async () => ({ usado: await arquivos.bytesDeTodos(), limite: espacoGb * 1024 ** 3 }),
 
-    async listar(usuarioId, { categoria, serie, busca }) {
+    async listar(usuarioId, { categoria, serie, disciplina, busca }) {
       const lista = await arquivos.listar(usuarioId, {
         categoria: lerCategoria(categoria),
         serie: lerSerie(serie),
+        disciplina: lerDisciplina(disciplina),
         busca: busca ? normalizar(busca).slice(0, 100) : undefined,
       });
       return lista.map(publico);
@@ -61,7 +62,9 @@ export function servicoArquivos({ arquivos, storage, usuarios, espacoGb = 1 }) {
       if (!mime) throw new ErroHttp(415, `Tipo de arquivo não aceito: ${extensao || 'sem extensão'}.`);
 
       const categoria = lerCategoria(dados.categoria) ?? sugerirCategoria(nome);
-      const serie = lerSerie(dados.serie) ?? sugerirSerie(nome, await seriesDe(usuarioId));
+      const professor = await usuarios.porId(usuarioId);
+      const serie = lerSerie(dados.serie) ?? sugerirSerie(nome, professor?.series ?? undefined);
+      const disciplina = lerDisciplina(dados.disciplina) ?? sugerirDisciplina(nome, professor?.disciplinas ?? undefined);
 
       const hash = createHash('sha256').update(enviado.buffer).digest('hex');
       const repetido = await arquivos.porHash(usuarioId, hash);
@@ -76,6 +79,7 @@ export function servicoArquivos({ arquivos, storage, usuarios, espacoGb = 1 }) {
           nome_busca: normalizar(nome),
           categoria,
           serie,
+          disciplina,
           tamanho: enviado.size,
           hash,
           caminho,
@@ -106,6 +110,7 @@ export function servicoArquivos({ arquivos, storage, usuarios, espacoGb = 1 }) {
       }
       if (dados.categoria) mudancas.categoria = lerCategoria(dados.categoria);
       if (dados.serie) mudancas.serie = lerSerie(dados.serie);
+      if (dados.disciplina) mudancas.disciplina = lerDisciplina(dados.disciplina);
       if (!Object.keys(mudancas).length) throw new ErroHttp(400, 'Nada para alterar.');
       return publico(await arquivos.atualizar(usuarioId, item.id, mudancas));
     },

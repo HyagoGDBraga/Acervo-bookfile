@@ -2,6 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { criarApp } from '../src/app.js';
 import { sugerirCategoria, sugerirSerie } from '../src/modules/files/categorias.js';
+import { sugerirDisciplina } from '../src/modules/files/disciplinas.js';
 import { emMemoria } from './memoria.js';
 
 const config = { jwtSecret: 'x'.repeat(40), codigoConvite: 'convite', maxMb: 1 };
@@ -60,6 +61,18 @@ test('sugere categoria e série pelos nomes da foto', () => {
   assert.equal(sugerirSerie('Prova 3º ano em dupla.pdf', ['3º ano', '3º ano EM']), '3º ano');
 });
 
+test('sugere a disciplina pelo nome e pelas que o professor dá', () => {
+  const minhas = ['Artes', 'História', 'Sem disciplina'];
+  assert.equal(sugerirDisciplina('PROVA FINAL - HISTÓRIA.pdf', minhas), 'História');
+  assert.equal(sugerirDisciplina('história_da_arte 6 ano.pptx', minhas), 'Artes');
+  assert.equal(sugerirDisciplina('Partes do corpo.pdf', minhas), 'Sem disciplina');
+  assert.equal(sugerirDisciplina('História da matemática.pdf', ['Matemática', 'Sem disciplina']), 'Matemática');
+  assert.equal(sugerirDisciplina('Roma antiga.pdf', ['História', 'Sem disciplina']), 'História');
+  assert.equal(sugerirDisciplina('Educação física - vôlei.pdf'), 'Educação Física');
+  assert.equal(sugerirDisciplina('Física - ondas.pdf'), 'Física');
+  assert.equal(sugerirDisciplina('Notas.xlsx'), 'Sem disciplina');
+});
+
 test('cadastro, login e proteção das rotas', async () => {
   const sem = await chamar('/api/auth/cadastro', { method: 'POST', json: { email: 'a@a.com', senha: 'senha-segura' } });
   assert.equal(sem.status, 403);
@@ -110,6 +123,24 @@ test('perfil: foto, séries e proteção', async () => {
   const guardado = await (await enviar(token, 'Prova 3º ano.pdf', 'serie do professor')).json();
   assert.equal(guardado.serie, '3º ano EM');
   await chamar(`/api/arquivos/${guardado.id}`, { t: token, method: 'DELETE' });
+});
+
+test('disciplina: escolha do professor, envio, filtro e troca', async () => {
+  const escolher = (disciplinas) => chamar('/api/perfil', { t: token, method: 'PATCH', json: { disciplinas } });
+  assert.deepEqual((await (await escolher(['História', 'Artes'])).json()).disciplinas, ['Artes', 'História', 'Sem disciplina']);
+  assert.equal((await escolher(['Magia'])).status, 400);
+
+  const item = await (await enviar(token, 'Prova de artes.pdf', 'disciplina')).json();
+  assert.equal(item.disciplina, 'Artes');
+  const manual = await (await enviar(token, 'b.pdf', 'outra', { disciplina: 'História' })).json();
+  assert.equal(manual.disciplina, 'História');
+  const achar = async (d) => (await (await chamar(`/api/arquivos?disciplina=${encodeURIComponent(d)}`, { t: token })).json()).map((i) => i.id);
+  assert.deepEqual(await achar('Artes'), [item.id]);
+  const mudar = (disciplina) => chamar(`/api/arquivos/${item.id}`, { t: token, method: 'PATCH', json: { disciplina } });
+  assert.equal((await (await mudar('História')).json()).disciplina, 'História');
+  assert.equal((await mudar('Magia')).status, 400);
+  assert.deepEqual(await achar('Artes'), []);
+  for (const { id: apagar } of [item, manual]) await chamar(`/api/arquivos/${apagar}`, { t: token, method: 'DELETE' });
 });
 
 test('espaço soma o acervo de todos', async () => {

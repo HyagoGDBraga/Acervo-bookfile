@@ -76,7 +76,7 @@ npm run instalador   # cria desktop/dist/Instalar-Meu-Acervo.exe
       lib/               erros e health-check
       middleware/        login (JWT) e tratamento de erros
       modules/auth/      cadastro e login
-      modules/perfil/    foto e séries de cada professor
+      modules/perfil/    foto, séries e disciplinas de cada professor
       modules/files/     arquivos, categorias e tipos aceitos
     public/              tela, sem etapa de build
       js/main.js         decide qual tela aparece
@@ -106,15 +106,15 @@ Nunca edite uma migração que já foi aplicada.
 |---|---|---|
 | POST | /api/auth/cadastro | nome, email, senha, convite |
 | POST | /api/auth/login | email, senha |
-| GET | /api/arquivos?busca=&categoria=&serie= | lista |
-| GET | /api/perfil | nome, foto e séries escolhidas |
-| PATCH | /api/perfil | muda foto ou séries |
+| GET | /api/arquivos?busca=&categoria=&serie=&disciplina= | lista |
+| GET | /api/perfil | nome, foto, séries e disciplinas escolhidas |
+| PATCH | /api/perfil | muda foto, séries ou disciplinas |
 | GET | /api/arquivos/espaco | espaço usado por todos e limite do plano |
-| GET | /api/arquivos/opcoes | categorias, séries, extensões e tamanho máximo |
+| GET | /api/arquivos/opcoes | categorias, séries, disciplinas, extensões e tamanho máximo |
 | POST | /api/arquivos | upload (multipart, campo `arquivo`) |
 | GET | /api/arquivos/:id/download | link temporário |
 | GET | /api/arquivos/:id/previa | link temporário para ver sem baixar |
-| PATCH | /api/arquivos/:id | muda nome, categoria ou série |
+| PATCH | /api/arquivos/:id | muda nome, categoria, série ou disciplina |
 | DELETE | /api/arquivos/:id | exclui |
 | GET | /api/saude | servidor no ar, e se banco e storage respondem (sem login) |
 
@@ -122,7 +122,7 @@ Nunca edite uma migração que já foi aplicada.
 `{"ok":true,"banco":"ok","storage":"falha"}`. O motivo da falha aparece só no log do servidor.
 O resultado vale por 30 segundos.
 
-As categorias ficam em `src/modules/files/categorias.js` e os tipos aceitos em `src/modules/files/tipos.js`.
+As categorias ficam em `src/modules/files/categorias.js`, as disciplinas em `src/modules/files/disciplinas.js` e os tipos aceitos em `src/modules/files/tipos.js`.
 
 ## Limites do plano grátis do Supabase (dezembro de 2026)
 

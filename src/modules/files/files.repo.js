@@ -13,12 +13,13 @@ export function repoArquivos(db) {
   };
 
   return {
-    listar: (usuarioId, { categoria, serie, busca }) => executar(
+    listar: (usuarioId, { categoria, serie, disciplina, busca }) => executar(
       db.select().from(arquivos)
         .where(doUsuario(
           usuarioId,
           categoria && eq(arquivos.categoria, categoria),
           serie && eq(arquivos.serie, serie),
+          disciplina && eq(arquivos.disciplina, disciplina),
           busca && ilike(arquivos.nome_busca, `%${escaparLike(busca)}%`),
         ))
         .orderBy(desc(arquivos.criado_em)),

@@ -51,6 +51,9 @@ test('lista com filtros, do mais novo ao mais antigo, e % na busca é literal', 
   assert.deepEqual(await nomes(ana), ['nota 100%', 'prova']);
   assert.deepEqual(await nomes(ana, { serie: '7º ano' }), ['prova']);
   assert.deepEqual(await nomes(ana, { categoria: 'Livros' }), ['nota 100%']);
+  await arquivos.atualizar(ana.id, (await arquivos.porHash(ana.id, 'prova')).id, { disciplina: 'História' });
+  assert.deepEqual(await nomes(ana, { disciplina: 'História' }), ['prova']);
+  assert.deepEqual(await nomes(ana, { disciplina: 'Sem disciplina' }), ['nota 100%']);
   assert.deepEqual(await nomes(ana, { busca: '%' }), ['nota 100%']);
   assert.deepEqual(await nomes(ana, { busca: 'rov' }), ['prova']);
 });

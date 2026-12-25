@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { CATEGORIAS, SERIES } from './categorias.js';
+import { DISCIPLINAS } from './disciplinas.js';
 import { receberArquivo } from './files.upload.js';
 import { EXTENSOES } from './tipos.js';
 
@@ -7,7 +8,7 @@ export function rotasArquivos({ servico, maxMb }) {
   const rotas = Router();
 
   rotas.get('/opcoes', (req, res) => {
-    res.json({ categorias: CATEGORIAS, series: SERIES, extensoes: EXTENSOES, maxMb });
+    res.json({ categorias: CATEGORIAS, series: SERIES, disciplinas: DISCIPLINAS, extensoes: EXTENSOES, maxMb });
   });
 
   rotas.get('/espaco', async (req, res) => {

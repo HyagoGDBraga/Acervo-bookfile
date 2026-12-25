@@ -15,6 +15,13 @@
       "when": 1798158573592,
       "tag": "0001_perfil",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798166188862,
+      "tag": "0002_disciplina",
+      "breakpoints": true
     }
   ]
 }

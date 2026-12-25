@@ -36,9 +36,10 @@
 .topo button { min-height: 48px; }
 
 .series { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+.series + .series { margin-top: .5rem; }
 .series button { min-height: 36px; padding: .25rem .9rem; border-radius: 99px; }
-#series { display: contents; }
-#escolher-series { padding-inline: .6rem; }
+#series, #disciplinas { display: contents; }
+.series .discreto { padding-inline: .6rem; }
 .series button[aria-pressed="true"] { background: var(--realce); border-color: var(--cor); color: var(--cor-forte); font-weight: 600; }
 
 .titulo-lista { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin: 1.75rem 0 .75rem; }
@@ -63,7 +64,7 @@
 .lista[aria-busy="true"] { opacity: .6; }
 .item {
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) 190px 142px auto;
+  grid-template-columns: 46px minmax(0, 1fr) 190px 142px 160px auto;
   align-items: center;
   gap: .75rem;
   padding: .65rem .75rem .65rem 1rem;
@@ -87,14 +88,14 @@
 .vazio { display: grid; justify-items: center; gap: .75rem; padding: 4rem 1rem; text-align: center; }
 .vazio p { max-width: 46ch; color: var(--suave); }
 
-@media (max-width: 1080px) {
+@media (max-width: 1400px) {
   .item { grid-template-columns: 46px minmax(0, 1fr) auto; row-gap: .25rem; }
   .item .info { grid-column: 2; grid-row: 1; }
   .item .botoes { grid-column: 3; grid-row: 1; }
-  .item .ajustes { grid-column: 2 / -1; display: flex; gap: .25rem; margin-left: -.7rem; }
+  .item .ajustes { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .25rem; margin-left: -.7rem; }
   .item .ajustes select { width: auto; min-width: 0; }
 }
-@media (min-width: 1081px) {
+@media (min-width: 1401px) {
   .item .ajustes { display: contents; }
 }
 
@@ -113,6 +114,9 @@
   .cartoes dd { font-size: 1.1rem; }
   .topo { flex-direction: column; }
   .busca { flex: none; }
+  .item .ajustes { grid-column: 1 / -1; margin: 0 0 0 -.7rem; }
+  .item .ajustes select { flex: 1 1 40%; }
+  .item .ajustes select:first-child { flex-basis: 100%; }
   .item .ver { display: none; } /* no celular, toque no nome */
   .item .botoes button { width: 36px; }
 }

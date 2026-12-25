@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { $, el, icone, preencherSelect } from '../dom.js';
-import { motivoRecusa, plural } from '../formato.js';
+import { lugarDe, motivoRecusa, plural } from '../formato.js';
 import { avisar, avisarErro } from './avisos.js';
 
 let opcoes;
@@ -47,20 +47,19 @@ function adicionar(arquivos) {
   atualizarBotao();
 }
 
-async function enviarUm(entrada, categoria, serie) {
+async function enviarUm(entrada, destino) {
   mudarEstado(entrada, 'enviando', 'Enviando...');
   entrada.barra.value = 0;
   entrada.linha.scrollIntoView({ block: 'nearest' });
   const form = new FormData();
-  form.append('categoria', categoria);
-  form.append('serie', serie);
+  for (const [campo, valor] of Object.entries(destino)) form.append(campo, valor);
   form.append('arquivo', entrada.arquivo);
   try {
     const salvo = await api.enviar(form, (parte) => {
       entrada.barra.value = parte;
       if (parte === 1) entrada.texto.textContent = 'Guardando...';
     });
-    mudarEstado(entrada, 'pronto', `Guardado em ${salvo.categoria}, ${salvo.serie}`);
+    mudarEstado(entrada, 'pronto', `Guardado em ${lugarDe(salvo)}`);
     return true;
   } catch (erro) {
     mudarEstado(entrada, 'erro', erro.message);
@@ -72,15 +71,15 @@ async function enviarFila() {
   if (enviando) return;
   enviando = true;
   atualizarBotao();
-  const categoria = $('envio-categoria').value;
-  const serie = $('envio-serie').value;
+  const destino = {};
+  for (const campo of ['categoria', 'serie', 'disciplina']) destino[campo] = $(`envio-${campo}`).value;
   let guardados = 0;
   let falhas = 0;
   // Um de cada vez, para um erro não derrubar os outros.
   for (const entrada of pendentes()) {
     if (!enviando) return; // a sessão expirou no meio
     if (!fila.includes(entrada)) continue; // foi tirado da lista
-    if (await enviarUm(entrada, categoria, serie)) guardados++;
+    if (await enviarUm(entrada, destino)) guardados++;
     else falhas++;
   }
   enviando = false;
@@ -124,15 +123,18 @@ function ligarArrastar() {
   });
 }
 
-export function atualizarSeriesDoEnvio(series) {
-  const atual = $('envio-serie').value;
-  preencherSelect($('envio-serie'), series, { primeiro: 'Automática (pelo nome)', valor: series.includes(atual) ? atual : '' });
+// `campo` é 'serie' ou 'disciplina'.
+export function atualizarOpcoesDoEnvio(campo, valores) {
+  const select = $(`envio-${campo}`);
+  const atual = valores.includes(select.value) ? select.value : '';
+  preencherSelect(select, valores, { primeiro: 'Automática (pelo nome)', valor: atual });
 }
 
 export function iniciarEnvio(config) {
   ({ opcoes, aoGuardar } = config);
   preencherSelect($('envio-categoria'), opcoes.categorias, { primeiro: 'Automática (pelo nome)' });
-  atualizarSeriesDoEnvio(opcoes.series);
+  atualizarOpcoesDoEnvio('serie', opcoes.series);
+  atualizarOpcoesDoEnvio('disciplina', opcoes.disciplinas);
   $('escolher').accept = opcoes.extensoes.join(',');
   $('limites').textContent = `PDF, Word, PowerPoint, Excel, imagens e ZIP, até ${opcoes.maxMb} MB cada`;
 

@@ -23,6 +23,7 @@ export function emMemoria() {
       listar: async (u, f) => itens.filter((i) => i.usuario_id === u &&
         (!f.categoria || i.categoria === f.categoria) &&
         (!f.serie || i.serie === f.serie) &&
+        (!f.disciplina || i.disciplina === f.disciplina) &&
         (!f.busca || i.nome_busca.includes(f.busca))),
       bytesDeTodos: async () => itens.reduce((soma, i) => soma + i.tamanho, 0),
       porId: async (u, id) => meu(u, 'id', id),

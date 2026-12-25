@@ -34,5 +34,8 @@ function grupo(raiz, valores, rotuloVazio, { icones, contagem = false, aoEscolhe
 export const filtroCategorias = (categorias, aoEscolher) =>
   grupo($('categorias'), categorias, 'Tudo', { icones: ICONES, contagem: true, aoEscolher });
 
+export const filtroDisciplinas = (disciplinas, aoEscolher) =>
+  grupo($('disciplinas'), disciplinas, 'Todas as disciplinas', { aoEscolher });
+
 export const filtroSeries = (series, aoEscolher) =>
   grupo($('series'), series, 'Todas as séries', { aoEscolher });

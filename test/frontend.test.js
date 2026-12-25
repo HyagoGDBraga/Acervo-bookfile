@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contarPor, decodificarTexto, formatarTamanho, motivoRecusa, ordenar, previaDe, resumirAcervo, separarExtensao, tipoDe } from '../public/js/formato.js';
+import { contarPor, decodificarTexto, formatarTamanho, lugarDe, motivoRecusa, ordenar, previaDe, resumirAcervo, separarExtensao, tipoDe } from '../public/js/formato.js';
 
 test('tipo e tamanho', () => {
   assert.deepEqual(tipoDe('Aula 1.final.PPTX'), { rotulo: 'PPTX', grupo: 'slides' });
@@ -52,4 +52,10 @@ test('resume o acervo com total, mês atual e espaço', () => {
   ];
   assert.deepEqual(resumirAcervo(itens, hoje), { total: 3, noMes: 1, bytes: 1505 });
   assert.equal(formatarTamanho(1.5 * 1024 ** 3), '1,5 GB');
+});
+
+test('lugar do arquivo omite a disciplina quando não há', () => {
+  const item = { categoria: 'Livros', serie: '6º ano', disciplina: 'Artes' };
+  assert.equal(lugarDe(item), 'Livros, 6º ano, Artes');
+  assert.equal(lugarDe({ ...item, disciplina: 'Sem disciplina' }), 'Livros, 6º ano');
 });
