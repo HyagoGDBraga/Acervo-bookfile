@@ -159,8 +159,8 @@
 [data-cor="violeta"][data-modo="escuro"] {
   --fundo: #12101e;
   --superficie: #1b1831;
-  --texto: #eeebfa;
-  --suave: #aaa3c8;
+  --texto: #f8fafc;
+  --suave: #a0adc2;
   --borda: #373158;
   --cor: #b49cfc;
   --cor-forte: #cfc0fe;
@@ -175,6 +175,3 @@
   --aviso: #3d2a7a;
   --raio: 10px;
 }
-[data-cor="violeta"][data-modo="escuro"] .lateral { border-right: 1px solid var(--borda); }
-[data-cor="violeta"][data-modo="escuro"] .janela { border: 1px solid #55468f; }
-[data-cor="violeta"][data-modo="escuro"] .janela::backdrop { background: rgb(12 10 22 / .6); backdrop-filter: blur(6px); }

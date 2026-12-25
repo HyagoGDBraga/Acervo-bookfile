@@ -1,0 +1,46 @@
+/* Vidro fosco do tema Violeta no modo escuro.
+   O desfoque fica só nos painéis: um por arquivo pesaria em listas longas,
+   e sobre este fundo suave o resultado seria igual. */
+[data-cor="violeta"][data-modo="escuro"] {
+  --vidro: rgb(255 255 255 / .04);
+  --vidro-borda: rgb(255 255 255 / .09);
+  --vidro-sombra: 0 8px 32px rgb(0 0 0 / .28), inset 0 1px 0 rgb(255 255 255 / .06);
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(circle at 15% 20%, rgb(124 58 237 / .26), transparent 42%),
+      radial-gradient(circle at 88% 8%, rgb(56 189 248 / .13), transparent 36%),
+      radial-gradient(circle at 75% 95%, rgb(124 58 237 / .15), transparent 42%),
+      var(--fundo);
+  }
+  .login { background: none; }
+
+  .lateral, .janela, .login-cartao {
+    background: rgb(22 20 40 / .72);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+  .lateral { border-right: 1px solid var(--vidro-borda); }
+  .janela, .login-cartao { border: 1px solid rgb(255 255 255 / .14); box-shadow: var(--sombra), inset 0 1px 0 rgb(255 255 255 / .08); }
+  .janela { background: rgb(22 20 40 / .78); }
+  .janela::backdrop { background: rgb(12 10 22 / .45); backdrop-filter: blur(3px); }
+
+  .cartoes div, .item {
+    background: var(--vidro);
+    border: 1px solid var(--vidro-borda);
+    border-radius: 12px;
+    box-shadow: var(--vidro-sombra);
+  }
+  .lista { display: grid; gap: .6rem; background: none; border: 0; }
+  .item { transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+  .item:hover { background: rgb(124 58 237 / .1); border-color: rgb(139 92 246 / .45); transform: translateY(-1px); }
+
+  input, select, button:not(.principal, .discreto, .so-icone, .nome, [aria-pressed="true"]) { background-color: var(--vidro); border-color: var(--vidro-borda); }
+  .categorias button:not([aria-pressed="true"]), .item select:not(:hover, :focus) { background-color: transparent; border-color: transparent; }
+  button:not(.principal, .discreto, .so-icone, .nome, [aria-pressed="true"]):hover:not(:disabled) { background-color: rgb(124 58 237 / .16); }
+  .categorias button[aria-pressed="true"] { background: rgb(124 58 237 / .38); border-color: rgb(139 92 246 / .45); }
+  option { background: var(--superficie); } /* a lista aberta precisa ser opaca */
+}

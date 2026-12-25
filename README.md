@@ -85,7 +85,7 @@ npm run instalador   # cria desktop/dist/Instalar-Meu-Acervo.exe
       js/telas/          login e acervo
       js/componentes/    lista, filtros, envio, edição, prévia, perfil, confirmação e avisos
       js/tema.js         cor e modo escolhidos no perfil
-      css/               as cores de cada tema ficam em temas.css
+      css/               as cores de cada tema ficam em temas.css; o vidro do Violeta escuro, em vidro.css
       vendor/            bibliotecas que mostram .pptx e .docx
     test/
 
