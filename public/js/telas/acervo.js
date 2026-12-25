@@ -8,13 +8,14 @@ import { criarItem } from '../componentes/item.js';
 import { iniciarPerfil } from '../componentes/perfil.js';
 import { abrirPrevia, iniciarPrevia } from '../componentes/previa.js';
 import { $, el } from '../dom.js';
-import { contarPor, ordenar, plural } from '../formato.js';
+import { contarPor, formatarTamanho, ordenar, plural, resumirAcervo } from '../formato.js';
 
 const ESPERA_DA_BUSCA = 300;
 
 // `itens` já vem filtrado por busca e série. A categoria é filtrada aqui,
 // o que permite mostrar quantos arquivos há em cada uma.
-const estado = { itens: [], categoria: '', serie: '', busca: '', ordem: 'recentes' };
+// `todos` é o acervo sem filtro nenhum, para os cartões de resumo.
+const estado = { todos: [], itens: [], categoria: '', serie: '', busca: '', ordem: 'recentes' };
 let opcoes;
 let marcarCategoria;
 let marcarSerie;
@@ -65,7 +66,16 @@ function desenharResumo(quantos) {
   $('resumo').textContent = plural(quantos, 'arquivo', 'arquivos');
 }
 
+function desenharCartoes() {
+  const { total, noMes, bytes } = resumirAcervo(estado.todos);
+  $('cartoes').hidden = !total;
+  $('total-arquivos').textContent = total;
+  $('total-mes').textContent = noMes;
+  $('total-espaco').textContent = formatarTamanho(bytes);
+}
+
 function desenhar() {
+  desenharCartoes();
   const itens = visiveis();
   desenharResumo(itens.length);
   $('lista').replaceChildren(...itens.map((item) =>
@@ -81,12 +91,23 @@ async function carregar() {
     const itens = await api.listar({ serie: estado.serie, busca: estado.busca });
     if (pedido !== ultimoPedido) return; // chegou uma busca mais nova
     estado.itens = itens;
+    if (!estado.serie && !estado.busca) estado.todos = itens;
     desenhar();
   } catch (erro) {
     if (pedido === ultimoPedido) desenharFalha(erro.message);
   } finally {
     if (pedido === ultimoPedido) $('lista').removeAttribute('aria-busy');
   }
+}
+
+// Com filtro ligado, a lista não traz tudo: o resumo precisa de outra consulta.
+async function aoGuardar() {
+  await carregar();
+  if (!estado.serie && !estado.busca) return;
+  try {
+    estado.todos = await api.listar({ serie: '', busca: '' });
+    desenharCartoes();
+  } catch { /* a lista já apareceu; o resumo se acerta na próxima carga */ }
 }
 
 async function alterar(item, mudancas) {
@@ -138,7 +159,7 @@ async function excluir(item) {
   if (!certeza) return;
   try {
     await api.excluir(item.id);
-    estado.itens = estado.itens.filter((i) => i.id !== item.id);
+    for (const lista of ['itens', 'todos']) estado[lista] = estado[lista].filter((i) => i.id !== item.id);
     desenhar();
     avisar('Arquivo excluído.');
   } catch (erro) {
@@ -168,6 +189,6 @@ export async function abrirAcervo() {
   iniciarEdicao({ aoSalvar: salvarEdicao });
   iniciarPerfil();
   iniciarPrevia();
-  iniciarEnvio({ opcoes, aoGuardar: carregar });
+  iniciarEnvio({ opcoes, aoGuardar });
   await carregar();
 }

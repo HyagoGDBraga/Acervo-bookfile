@@ -48,6 +48,11 @@ test('sugere categoria e série pelos nomes da foto', () => {
   assert.equal(sugerirCategoria('materiais_didaticos.zip'), 'Material didático');
   assert.equal(sugerirSerie('Renascimento - aula 7° ano - idea.pptx'), '7º ano');
   assert.equal(sugerirSerie('povos pré colombianos.pptx'), 'Geral');
+  for (const nome of ['Prova Ensino Médio.pdf', 'Revisão_ENEM.pdf', 'Guerra Fria 3º ano.pptx', 'Lista 2ª série.docx']) {
+    assert.equal(sugerirSerie(nome), 'Ensino Médio', nome);
+  }
+  assert.equal(sugerirSerie('Revisão 9º ano para o ensino médio.pdf'), '9º ano');
+  assert.equal(sugerirSerie('Projeto de 1 ano.pdf'), 'Geral');
 });
 
 test('cadastro, login e proteção das rotas', async () => {

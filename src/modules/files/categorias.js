@@ -10,7 +10,7 @@ export const CATEGORIAS = [
   'Outros',
 ];
 
-export const SERIES = ['6º ano', '7º ano', '8º ano', '9º ano', 'Geral'];
+export const SERIES = ['6º ano', '7º ano', '8º ano', '9º ano', 'Ensino Médio', 'Geral'];
 
 // Minúsculas e sem acento, para a busca achar "colonização" digitando "colonizacao".
 export const normalizar = (texto) =>
@@ -33,7 +33,12 @@ export function sugerirCategoria(nome) {
   return REGRAS.find(([regra]) => regra.test(n))?.[1] ?? 'Outros';
 }
 
+// Do 1º ao 3º ano o "º" é exigido, para "projeto de 1 ano" não virar série.
+const MEDIO = /\b(ensino medio|enem)\b|(?<!\d)[1-3]\s*([º°o]\s*ano|[ªa]\s*serie)\b/;
+
 export function sugerirSerie(nome) {
-  const achou = normalizar(nome).replace(/[_-]+/g, ' ').match(/(?<!\d)([6-9])\s*[º°o]?\s*ano\b/);
-  return achou ? `${achou[1]}º ano` : 'Geral';
+  const n = normalizar(nome).replace(/[_-]+/g, ' ');
+  const achou = n.match(/(?<!\d)([6-9])\s*[º°o]?\s*ano\b/);
+  if (achou) return `${achou[1]}º ano`;
+  return MEDIO.test(n) ? 'Ensino Médio' : 'Geral';
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contarPor, decodificarTexto, formatarTamanho, motivoRecusa, ordenar, previaDe, separarExtensao, tipoDe } from '../public/js/formato.js';
+import { contarPor, decodificarTexto, formatarTamanho, motivoRecusa, ordenar, previaDe, resumirAcervo, separarExtensao, tipoDe } from '../public/js/formato.js';
 
 test('tipo e tamanho', () => {
   assert.deepEqual(tipoDe('Aula 1.final.PPTX'), { rotulo: 'PPTX', grupo: 'slides' });
@@ -41,4 +41,15 @@ test('prévia: tipos aceitos e acentos de arquivos antigos', () => {
 test('separa a extensão do nome para editar', () => {
   assert.deepEqual(separarExtensao('Aula 1.5.PDF'), { base: 'Aula 1.5', extensao: '.PDF' });
   assert.deepEqual(separarExtensao('sem ponto'), { base: 'sem ponto', extensao: '' });
+});
+
+test('resume o acervo com total, mês atual e espaço', () => {
+  const hoje = new Date(2026, 11, 24);
+  const itens = [
+    { tamanho: 1000, criado_em: new Date(2026, 11, 1) },
+    { tamanho: 500, criado_em: new Date(2026, 10, 30) },
+    { tamanho: 5, criado_em: new Date(2025, 11, 24) },
+  ];
+  assert.deepEqual(resumirAcervo(itens, hoje), { total: 3, noMes: 1, bytes: 1505 });
+  assert.equal(formatarTamanho(1.5 * 1024 ** 3), '1,5 GB');
 });

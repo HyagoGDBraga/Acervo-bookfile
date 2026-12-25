@@ -13,15 +13,17 @@
   color: var(--lateral-texto);
 }
 .lateral :focus-visible { outline-color: var(--lateral-forte); }
-.marca { padding: 0 .75rem; font-size: 1.35rem; color: var(--lateral-forte); }
-.categorias { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
-.categorias button { justify-content: space-between; background: none; border-color: transparent; padding-inline: .75rem; }
+.marca { display: flex; align-items: center; gap: .6rem; padding: 0 .75rem; font-size: 1.35rem; color: var(--lateral-forte); }
+.categorias { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--lateral-texto) transparent; }
+.marca .icone { width: 26px; height: 26px; }
+.categorias button { justify-content: flex-start; gap: .65rem; flex: none; background: none; border-color: transparent; padding-inline: .75rem; }
 .categorias button:hover { background: var(--lateral-sobre); }
 .categorias button[aria-pressed="true"] { background: var(--lateral-ativa); color: var(--lateral-forte); font-weight: 600; }
-.categorias .conta-itens { font-size: .875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
-.conta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.categorias .conta-itens { margin-left: auto; font-size: .875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.conta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .conta button { padding-inline: .6rem; }
-#abrir-perfil { flex: 1; justify-content: flex-start; min-width: 0; }
+#abrir-perfil { flex: 1 1 100%; justify-content: flex-start; min-width: 0; }
+.inicial { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; color: var(--lateral-forte); background: var(--lateral-ativa); }
 .conta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conta button.discreto { color: var(--lateral-forte); }
 .conta button.discreto:hover { background: var(--lateral-sobre); }
@@ -42,13 +44,19 @@
 .ordem { margin-left: auto; color: var(--suave); }
 .ordem select { margin-left: .35rem; color: var(--texto); }
 
+/* Resumo */
+.cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1.25rem 0 0; }
+.cartoes div { display: flex; flex-direction: column; justify-content: space-between; padding: .75rem 1rem; background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; }
+.cartoes dt { color: var(--suave); font-size: .875rem; }
+.cartoes dd { margin: 0; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
 /* Lista */
 .lista { background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; }
 .lista:empty { display: none; }
 .lista[aria-busy="true"] { opacity: .6; }
 .item {
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) 190px 112px auto;
+  grid-template-columns: 46px minmax(0, 1fr) 190px 142px auto;
   align-items: center;
   gap: .75rem;
   padding: .65rem .75rem .65rem 1rem;
@@ -87,13 +95,22 @@
   .acervo { display: block; }
   .lateral { position: static; display: grid; grid-template-columns: 1fr auto; gap: .5rem; height: auto; padding: .75rem 0 .5rem; }
   .marca { align-self: center; padding-left: 16px; }
-  .conta { padding-right: 8px; }
+  .conta { flex-wrap: nowrap; padding-right: 8px; }
   .conta span { display: none; }
   #abrir-perfil { flex: none; }
   .categorias { grid-column: 1 / -1; grid-row: 2; flex-direction: row; overflow-x: auto; padding: 2px 16px 4px; }
-  .categorias button { flex: none; }
+  .cartoes { gap: .5rem; }
+  .cartoes div { padding: .6rem .7rem; }
+  .cartoes dt { font-size: .8125rem; line-height: 1.25; }
+  .cartoes dd { font-size: 1.1rem; }
   .topo { flex-direction: column; }
   .busca { flex: none; }
   .item .ver { display: none; } /* no celular, toque no nome */
   .item .botoes button { width: 36px; }
+}
+@media (max-width: 480px) {
+  .marca .icone { display: none; }
+  .marca { font-size: 1.15rem; white-space: nowrap; }
+  .conta { gap: 0; }
+  .conta button { padding-inline: .4rem; }
 }

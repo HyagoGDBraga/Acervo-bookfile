@@ -44,12 +44,12 @@
 
   <div id="tela-acervo" class="acervo" hidden>
     <aside class="lateral">
-      <h1 class="marca">Meu Acervo</h1>
+      <h1 class="marca"><svg class="icone" aria-hidden="true"><use href="#i-livro"/></svg>Meu Acervo</h1>
       <nav id="categorias" class="categorias" aria-label="Categorias"></nav>
       <div class="conta">
         <button id="abrir-perfil" class="discreto" title="Perfil e tema" aria-label="Perfil e tema">
-          <svg class="icone" aria-hidden="true"><use href="#i-perfil"/></svg>
-          <span>Perfil</span>
+          <b id="conta-inicial" class="inicial" aria-hidden="true"></b>
+          <span id="conta-nome"></span>
         </button>
         <button id="instalar" class="discreto" hidden>Instalar</button>
         <button id="sair" class="discreto">Sair</button>
@@ -69,6 +69,12 @@
       </div>
 
       <div id="series" class="series" role="group" aria-label="Série"></div>
+
+      <dl id="cartoes" class="cartoes" hidden>
+        <div><dt>Total no acervo</dt><dd id="total-arquivos"></dd></div>
+        <div><dt>Guardados este mês</dt><dd id="total-mes"></dd></div>
+        <div><dt>Espaço usado</dt><dd id="total-espaco"></dd></div>
+      </dl>
 
       <div class="titulo-lista">
         <h2 id="titulo-categoria"></h2>
@@ -191,7 +197,16 @@
     <symbol id="i-ver" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11.5M7.5 11l4.5 4.5 4.5-4.5M4 15v4.5h16V15"/></symbol>
     <symbol id="i-excluir" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.3 10.5V16m3.4-5.5V16"/></symbol>
-    <symbol id="i-perfil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c.8-4 4-6 8-6s7.2 2 8 6"/></symbol>
+    <symbol id="i-tudo" viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></symbol>
+    <symbol id="i-prova" viewBox="0 0 24 24"><path d="M8.5 5H5.5v15.500h13V5h-3M8.500 3.500h7v3.500h-7zM8.500 14l2.500 2.500 4.500-5"/></symbol>
+    <symbol id="i-atividade" viewBox="0 0 24 24"><path d="m4 6.500 1.500 1.500L8 5M4 13l1.500 1.500L8 11.500M4 19.500 5.500 21 8 18M11.500 6.500H20M11.500 13H20M11.500 19.500H20"/></symbol>
+    <symbol id="i-slides" viewBox="0 0 24 24"><path d="M3 4.500h18M4.500 4.500v11h15v-11M12 15.500V18m-4 3 4-3 4 3"/></symbol>
+    <symbol id="i-material" viewBox="0 0 24 24"><path d="m12 3.500 9 4.500-9 4.500L3 8zM3 12l9 4.500 9-4.500M3 16l9 4.500 9-4.500"/></symbol>
+    <symbol id="i-plano" viewBox="0 0 24 24"><path d="M4 5.500h16V20H4zM4 10h16M8 3v4m8-4v4M8 14h8"/></symbol>
+    <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3 4.500V18c4 0 7 .5 9 2 2-1.500 5-2 9-2V4.500c-4 0-7 .5-9 2ZM12 6.500V20"/></symbol>
+    <symbol id="i-leitura" viewBox="0 0 24 24"><path d="M6 3.500h8.500L19 8v12.500H6zM14 3.500V8.500h5M9 12.500h7M9 16.500h7"/></symbol>
+    <symbol id="i-projeto" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.500 10.900c.500.400.800 1 .800 1.600h5.400c0-.6.3-1.200.8-1.600A6 6 0 0 0 12 3Z"/></symbol>
+    <symbol id="i-outros" viewBox="0 0 24 24"><path d="M3.500 6v13.500h17V8.500H12L9.500 6z"/></symbol>
     <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19 4 20ZM14 6.5l3.5 3.5"/></symbol>
     <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>

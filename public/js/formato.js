@@ -1,6 +1,7 @@
 // Funções puras, sem tela: são testadas em test/frontend.test.js.
 const KB = 1024;
 const MB = KB * 1024;
+const GB = MB * 1024;
 
 const GRUPOS = {
   pdf: ['pdf'],
@@ -41,9 +42,24 @@ export function decodificarTexto(bytes) {
   }
 }
 
-export const formatarTamanho = (bytes) => (bytes < MB
-  ? `${Math.ceil(bytes / KB)} KB`
-  : `${(bytes / MB).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`);
+const umaCasa = (n) => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+export function formatarTamanho(bytes) {
+  if (bytes < MB) return `${Math.ceil(bytes / KB)} KB`;
+  return bytes < GB ? `${umaCasa(bytes / MB)} MB` : `${umaCasa(bytes / GB)} GB`;
+}
+
+export function resumirAcervo(itens, hoje = new Date()) {
+  const doMes = ({ criado_em }) => {
+    const data = new Date(criado_em);
+    return data.getMonth() === hoje.getMonth() && data.getFullYear() === hoje.getFullYear();
+  };
+  return {
+    total: itens.length,
+    noMes: itens.filter(doMes).length,
+    bytes: itens.reduce((soma, i) => soma + i.tamanho, 0),
+  };
+}
 
 export const formatarData = (iso) => new Date(iso).toLocaleDateString('pt-BR');
 
