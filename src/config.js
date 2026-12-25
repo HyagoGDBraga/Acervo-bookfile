@@ -29,6 +29,7 @@ export function carregarConfig(env = process.env) {
     jwtSecret: env.JWT_SECRET,
     codigoConvite: env.CODIGO_CONVITE,
     maxMb: inteiro(env, 'MAX_MB', 50, 1),
+    espacoGb: inteiro(env, 'ESPACO_GB', 1, 1),
     proxies: inteiro(env, 'TRUST_PROXY', 0, 0),
   };
 }

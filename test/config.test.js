@@ -8,7 +8,7 @@ const env = {
 
 test('usa os valores padrão', () => {
   const config = carregarConfig(env);
-  assert.deepEqual([config.porta, config.maxMb, config.proxies, config.bucket], [3000, 50, 0, 'acervo-files']);
+  assert.deepEqual([config.porta, config.maxMb, config.proxies, config.bucket, config.espacoGb], [3000, 50, 0, 'acervo-files', 1]);
 });
 
 test('recusa configuração incompleta ou inválida', () => {

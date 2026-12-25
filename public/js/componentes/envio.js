@@ -124,10 +124,15 @@ function ligarArrastar() {
   });
 }
 
+export function atualizarSeriesDoEnvio(series) {
+  const atual = $('envio-serie').value;
+  preencherSelect($('envio-serie'), series, { primeiro: 'Automática (pelo nome)', valor: series.includes(atual) ? atual : '' });
+}
+
 export function iniciarEnvio(config) {
   ({ opcoes, aoGuardar } = config);
   preencherSelect($('envio-categoria'), opcoes.categorias, { primeiro: 'Automática (pelo nome)' });
-  preencherSelect($('envio-serie'), opcoes.series, { primeiro: 'Automática (pelo nome)' });
+  atualizarSeriesDoEnvio(opcoes.series);
   $('escolher').accept = opcoes.extensoes.join(',');
   $('limites').textContent = `PDF, Word, PowerPoint, Excel, imagens e ZIP, até ${opcoes.maxMb} MB cada`;
 

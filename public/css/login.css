@@ -11,3 +11,4 @@
 .login-cartao h1 { font-size: 1.75rem; line-height: 1.2; }
 .login-cartao label { display: grid; gap: .25rem; }
 .login-cartao fieldset { display: grid; gap: .9rem; }
+.login-icone { display: block; border-radius: 14px; }

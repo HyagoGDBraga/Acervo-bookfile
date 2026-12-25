@@ -76,6 +76,7 @@ npm run instalador   # cria desktop/dist/Instalar-Meu-Acervo.exe
       lib/               erros e health-check
       middleware/        login (JWT) e tratamento de erros
       modules/auth/      cadastro e login
+      modules/perfil/    foto e séries de cada professor
       modules/files/     arquivos, categorias e tipos aceitos
     public/              tela, sem etapa de build
       js/main.js         decide qual tela aparece
@@ -106,6 +107,9 @@ Nunca edite uma migração que já foi aplicada.
 | POST | /api/auth/cadastro | nome, email, senha, convite |
 | POST | /api/auth/login | email, senha |
 | GET | /api/arquivos?busca=&categoria=&serie= | lista |
+| GET | /api/perfil | nome, foto e séries escolhidas |
+| PATCH | /api/perfil | muda foto ou séries |
+| GET | /api/arquivos/espaco | espaço usado por todos e limite do plano |
 | GET | /api/arquivos/opcoes | categorias, séries, extensões e tamanho máximo |
 | POST | /api/arquivos | upload (multipart, campo `arquivo`) |
 | GET | /api/arquivos/:id/download | link temporário |
@@ -123,7 +127,7 @@ As categorias ficam em `src/modules/files/categorias.js` e os tipos aceitos em `
 ## Limites do plano grátis do Supabase (dezembro de 2026)
 
 - 50 MB por arquivo. PowerPoints maiores precisam ser reduzidos (no PowerPoint: compactar imagens) ou salvos em PDF.
-- 1 GB de armazenamento no total e 5 GB de tráfego.
+- 1 GB de armazenamento no total e 5 GB de tráfego. Se mudar de plano, ajuste `ESPACO_GB` para a tela mostrar o limite certo.
 - O projeto pausa após 1 semana sem uso; reative pelo painel.
 - Sem backup automático: mantenha os originais no computador.
 

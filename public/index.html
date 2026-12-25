@@ -20,6 +20,7 @@
 <body>
   <main id="tela-login" class="login" hidden>
     <form id="form-login" class="login-cartao">
+      <img class="login-icone" src="icone.svg" width="64" height="64" alt="">
       <h1>Meu Acervo</h1>
       <p class="suave">Antes de criar, procure o que você já tem.</p>
       <fieldset id="so-cadastro" hidden disabled>
@@ -48,7 +49,7 @@
       <nav id="categorias" class="categorias" aria-label="Categorias"></nav>
       <div class="conta">
         <button id="abrir-perfil" class="discreto" title="Perfil e tema" aria-label="Perfil e tema">
-          <b id="conta-inicial" class="inicial" aria-hidden="true"></b>
+          <b id="conta-foto" class="foto" aria-hidden="true"></b>
           <span id="conta-nome"></span>
         </button>
         <button id="instalar" class="discreto" hidden>Instalar</button>
@@ -68,12 +69,18 @@
         </button>
       </div>
 
-      <div id="series" class="series" role="group" aria-label="Série"></div>
+      <div class="series">
+        <div id="series" role="group" aria-label="Série"></div>
+        <button type="button" id="escolher-series" class="discreto">
+          <svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>
+          Escolher séries
+        </button>
+      </div>
 
       <dl id="cartoes" class="cartoes" hidden>
         <div><dt>Total no acervo</dt><dd id="total-arquivos"></dd></div>
         <div><dt>Guardados este mês</dt><dd id="total-mes"></dd></div>
-        <div><dt>Espaço usado</dt><dd id="total-espaco"></dd></div>
+        <div><dt>Espaço usado</dt><dd><span id="total-espaco"></span><span id="detalhe-espaco" hidden><span id="limite-espaco" class="suave"></span><progress id="barra-espaco" aria-label="Espaço usado"></progress><small id="meu-espaco" class="suave"></small></span></dd></div>
       </dl>
 
       <div class="titulo-lista">
@@ -158,7 +165,18 @@
         <svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg>
       </button>
     </header>
-    <p id="perfil-nome" class="perfil-nome"></p>
+    <div class="perfil-topo">
+      <b id="perfil-foto" class="foto foto-grande" aria-hidden="true"></b>
+      <div>
+        <p id="perfil-nome" class="perfil-nome"></p>
+        <div class="perfil-botoes">
+          <button type="button" id="trocar-foto"></button>
+          <button type="button" id="tirar-foto" class="discreto">Tirar foto</button>
+        </div>
+      </div>
+      <input id="escolher-foto" type="file" accept="image/*" hidden>
+      <p id="erro-foto" class="erro" role="alert"></p>
+    </div>
     <form id="form-tema">
       <fieldset class="escolhas">
         <legend>Cor</legend>
@@ -175,6 +193,24 @@
         <label><input type="radio" name="modo" value="escuro">Escuro</label>
       </fieldset>
       <small class="suave">A escolha vale só neste aparelho. No automático, segue o tema do sistema.</small>
+    </form>
+  </dialog>
+
+  <dialog id="janela-series" class="janela janela-pequena" aria-labelledby="series-titulo">
+    <form id="form-series">
+      <header>
+        <h2 id="series-titulo">Minhas séries</h2>
+        <button type="button" id="fechar-series" class="so-icone" aria-label="Fechar">
+          <svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg>
+        </button>
+      </header>
+      <p class="suave">Marque as séries que você quer ver. As que já têm arquivos aparecem sempre.</p>
+      <div id="grupos-series" class="grupos-series"></div>
+      <p id="erro-series" class="erro" role="alert"></p>
+      <div class="acoes">
+        <button type="button" id="cancelar-series">Cancelar</button>
+        <button id="salvar-series" class="principal">Salvar</button>
+      </div>
     </form>
   </dialog>
 
@@ -207,6 +243,7 @@
     <symbol id="i-leitura" viewBox="0 0 24 24"><path d="M6 3.500h8.500L19 8v12.500H6zM14 3.500V8.500h5M9 12.500h7M9 16.500h7"/></symbol>
     <symbol id="i-projeto" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.500 10.900c.500.400.800 1 .800 1.600h5.400c0-.6.3-1.200.8-1.600A6 6 0 0 0 12 3Z"/></symbol>
     <symbol id="i-outros" viewBox="0 0 24 24"><path d="M3.500 6v13.500h17V8.500H12L9.500 6z"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19 4 20ZM14 6.5l3.5 3.5"/></symbol>
     <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>

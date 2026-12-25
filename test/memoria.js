@@ -12,6 +12,8 @@ export function emMemoria() {
     blobs,
     usuarios: {
       porEmail: async (email) => us.find((u) => u.email === email) ?? null,
+      porId: async (id) => us.find((u) => u.id === id) ?? null,
+      atualizar: async (id, m) => Object.assign(us.find((u) => u.id === id), m),
       criar: async (d) => {
         if (us.some((u) => u.email === d.email)) throw new ErroDuplicado();
         const u = { id: randomUUID(), ...d }; us.push(u); return u;
@@ -22,6 +24,7 @@ export function emMemoria() {
         (!f.categoria || i.categoria === f.categoria) &&
         (!f.serie || i.serie === f.serie) &&
         (!f.busca || i.nome_busca.includes(f.busca))),
+      bytesDeTodos: async () => itens.reduce((soma, i) => soma + i.tamanho, 0),
       porId: async (u, id) => meu(u, 'id', id),
       porHash: async (u, hash) => meu(u, 'hash', hash),
       criar: async (d) => {

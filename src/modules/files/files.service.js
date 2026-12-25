@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
 import { ErroDuplicado, ErroHttp } from '../../lib/erros.js';
-import { CATEGORIAS, SERIES, normalizar, sugerirCategoria, sugerirSerie } from './categorias.js';
+import { CATEGORIAS, SERIES, SERIES_PADRAO, normalizar, sugerirCategoria, sugerirSerie } from './categorias.js';
 import { identificarTipo } from './tipos.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -32,7 +32,7 @@ const jaGuardado = (item) => new ErroHttp(409, item
   ? `Você já tem esse arquivo: "${item.nome}" (${item.categoria}, ${item.serie}).`
   : 'Você já tem esse arquivo.');
 
-export function servicoArquivos({ arquivos, storage }) {
+export function servicoArquivos({ arquivos, storage, usuarios, espacoGb = 1 }) {
   // Só devolve o arquivo se ele for do usuário logado.
   const buscarMeu = async (usuarioId, id) => {
     const item = UUID.test(id) && (await arquivos.porId(usuarioId, id));
@@ -40,7 +40,11 @@ export function servicoArquivos({ arquivos, storage }) {
     return item;
   };
 
+  const seriesDe = async (usuarioId) => (await usuarios.porId(usuarioId))?.series ?? SERIES_PADRAO;
+
   return {
+    espaco: async () => ({ usado: await arquivos.bytesDeTodos(), limite: espacoGb * 1024 ** 3 }),
+
     async listar(usuarioId, { categoria, serie, busca }) {
       const lista = await arquivos.listar(usuarioId, {
         categoria: lerCategoria(categoria),
@@ -57,7 +61,7 @@ export function servicoArquivos({ arquivos, storage }) {
       if (!mime) throw new ErroHttp(415, `Tipo de arquivo não aceito: ${extensao || 'sem extensão'}.`);
 
       const categoria = lerCategoria(dados.categoria) ?? sugerirCategoria(nome);
-      const serie = lerSerie(dados.serie) ?? sugerirSerie(nome);
+      const serie = lerSerie(dados.serie) ?? sugerirSerie(nome, await seriesDe(usuarioId));
 
       const hash = createHash('sha256').update(enviado.buffer).digest('hex');
       const repetido = await arquivos.porHash(usuarioId, hash);

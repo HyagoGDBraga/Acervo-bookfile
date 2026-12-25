@@ -36,6 +36,15 @@ test('usuário por e-mail, inexistente e repetido', async () => {
   await assert.rejects(usuarios.criar({ nome: 'A', email: 'ana@e.com', senha_hash: 'h' }), ErroDuplicado);
 });
 
+test('perfil do usuário e soma do espaço', async () => {
+  assert.equal(await arquivos.bytesDeTodos(), 0);
+  assert.equal((await usuarios.porId(ana.id)).series, null);
+  await usuarios.atualizar(ana.id, { series: ['1º ano', 'Geral'], foto: 'f' });
+  const { series, foto } = await usuarios.porId(ana.id);
+  assert.deepEqual([series, foto], [['1º ano', 'Geral'], 'f']);
+  assert.equal((await usuarios.porId(bia.id)).foto, null);
+});
+
 test('lista com filtros, do mais novo ao mais antigo, e % na busca é literal', async () => {
   await novo(ana, 'prova', { serie: '7º ano', criado_em: new Date('2026-01-01') });
   await novo(ana, 'nota 100%', { categoria: 'Livros', criado_em: new Date('2026-01-02') });
@@ -49,6 +58,7 @@ test('lista com filtros, do mais novo ao mais antigo, e % na busca é literal', 
 test('hash repetido só é barrado para o mesmo usuário', async () => {
   await assert.rejects(novo(ana, 'prova', { caminho: 'outro' }), ErroDuplicado);
   await novo(bia, 'prova');
+  assert.equal(await arquivos.bytesDeTodos(), 30);
 });
 
 test('um usuário não alcança o arquivo do outro', async () => {

@@ -53,6 +53,11 @@ test('sugere categoria e série pelos nomes da foto', () => {
   }
   assert.equal(sugerirSerie('Revisão 9º ano para o ensino médio.pdf'), '9º ano');
   assert.equal(sugerirSerie('Projeto de 1 ano.pdf'), 'Geral');
+  assert.equal(sugerirSerie('Prova 5 ano.pdf'), '5º ano');
+  assert.equal(sugerirSerie('Prova 3º ano.pdf', ['3º ano', 'Geral']), '3º ano');
+  assert.equal(sugerirSerie('Prova 3º ano.pdf', ['3º ano EM', 'Geral']), '3º ano EM');
+  assert.equal(sugerirSerie('Prova 3º ano EM.pdf', ['3º ano', '3º ano EM']), '3º ano EM');
+  assert.equal(sugerirSerie('Prova 3º ano em dupla.pdf', ['3º ano', '3º ano EM']), '3º ano');
 });
 
 test('cadastro, login e proteção das rotas', async () => {
@@ -81,6 +86,35 @@ test('upload com acento, duplicado, tipo e tamanho', async () => {
   assert.equal((await enviar(token, 'grande.pdf', Buffer.alloc(1024 * 1024 + 1))).status, 413);
   assert.equal((await enviar(token, 'a.pdf', 'y', { categoria: 'inventada' })).status, 400);
   assert.equal(mem.blobs.size, 1);
+});
+
+test('perfil: foto, séries e proteção', async () => {
+  const perfil = async (t, json) => {
+    const res = await chamar('/api/perfil', { t, ...(json && { method: 'PATCH', json }) });
+    return { status: res.status, dados: await res.json() };
+  };
+  assert.equal((await perfil()).status, 401);
+  const inicial = (await perfil(token)).dados;
+  assert.deepEqual([inicial.foto, inicial.series.includes('6º ano'), inicial.senha_hash], [null, true, undefined]);
+
+  const foto = `data:image/jpeg;base64,/9j/${'A'.repeat(40_000)}`; // passa do limite geral de 10 kB
+  assert.equal((await perfil(token, { foto })).dados.foto, foto);
+  assert.equal((await perfil(outro)).dados.foto, null);
+  for (const ruim of ['data:image/svg+xml;base64,PHN2Zz4=', 'https://x.test/a.jpg', foto + 'A'.repeat(70_000), 5]) {
+    assert.equal((await perfil(token, { foto: ruim })).status, 400);
+  }
+  assert.equal((await perfil(token, { foto: null })).dados.foto, null);
+
+  assert.deepEqual((await perfil(token, { series: ['3º ano EM', '2º ano'] })).dados.series, ['2º ano', '3º ano EM', 'Geral']);
+  assert.equal((await perfil(token, { series: ['10º ano'] })).status, 400);
+  const guardado = await (await enviar(token, 'Prova 3º ano.pdf', 'serie do professor')).json();
+  assert.equal(guardado.serie, '3º ano EM');
+  await chamar(`/api/arquivos/${guardado.id}`, { t: token, method: 'DELETE' });
+});
+
+test('espaço soma o acervo de todos', async () => {
+  const espaco = async () => (await chamar('/api/arquivos/espaco', { t: outro })).json();
+  assert.deepEqual(await espaco(), { usado: 'conteudo'.length, limite: 1024 ** 3 });
 });
 
 test('busca sem acento e filtros', async () => {

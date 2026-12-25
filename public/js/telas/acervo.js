@@ -1,12 +1,13 @@
 import { api } from '../api.js';
 import { avisar, avisarErro } from '../componentes/avisos.js';
 import { confirmar } from '../componentes/confirmar.js';
-import { abrirEnvio, envioEmAndamento, iniciarEnvio } from '../componentes/envio.js';
+import { abrirEnvio, atualizarSeriesDoEnvio, envioEmAndamento, iniciarEnvio } from '../componentes/envio.js';
 import { abrirEdicao, iniciarEdicao } from '../componentes/editar.js';
 import { filtroCategorias, filtroSeries } from '../componentes/filtros.js';
 import { criarItem } from '../componentes/item.js';
 import { iniciarPerfil } from '../componentes/perfil.js';
 import { abrirPrevia, iniciarPrevia } from '../componentes/previa.js';
+import { iniciarSeries } from '../componentes/series.js';
 import { $, el } from '../dom.js';
 import { contarPor, formatarTamanho, ordenar, plural, resumirAcervo } from '../formato.js';
 
@@ -16,7 +17,9 @@ const ESPERA_DA_BUSCA = 300;
 // o que permite mostrar quantos arquivos há em cada uma.
 // `todos` é o acervo sem filtro nenhum, para os cartões de resumo.
 const estado = { todos: [], itens: [], categoria: '', serie: '', busca: '', ordem: 'recentes' };
-let opcoes;
+let opcoes; // `opcoes.series` traz só as séries em uso; `todasSeries`, a lista inteira
+let todasSeries;
+let perfil;
 let marcarCategoria;
 let marcarSerie;
 let ultimoPedido = 0;
@@ -68,14 +71,45 @@ function desenharResumo(quantos) {
 
 function desenharCartoes() {
   const { total, noMes, bytes } = resumirAcervo(estado.todos);
+  const { espaco } = estado;
   $('cartoes').hidden = !total;
   $('total-arquivos').textContent = total;
   $('total-mes').textContent = noMes;
-  $('total-espaco').textContent = formatarTamanho(bytes);
+  $('total-espaco').textContent = formatarTamanho(espaco?.usado ?? bytes);
+  $('detalhe-espaco').hidden = !espaco;
+  if (!espaco) return;
+  $('limite-espaco').textContent = ` de ${formatarTamanho(espaco.limite)}`;
+  $('barra-espaco').max = espaco.limite;
+  $('barra-espaco').value = espaco.usado;
+  $('barra-espaco').classList.toggle('quase-cheio', espaco.usado > espaco.limite * 0.9);
+  $('meu-espaco').textContent = `${formatarTamanho(bytes)} são seus. O espaço é dividido entre todos os professores.`;
+}
+
+// O resumo é um extra: se falhar, o cartão mostra só o que é do professor.
+async function atualizarEspaco() {
+  estado.espaco = await api.espaco().catch(() => null);
+  desenharCartoes();
+}
+
+// Mostra as séries escolhidas e as que já têm arquivo, para nada ficar escondido.
+function desenharSeries() {
+  const emUso = new Set([...perfil.series, estado.serie, ...[...estado.todos, ...estado.itens].map((i) => i.serie)]);
+  const series = todasSeries.filter((s) => emUso.has(s));
+  if (marcarSerie && series.join() === opcoes.series.join()) return;
+  opcoes.series = series;
+  marcarSerie = filtroSeries(series, (serie) => { estado.serie = serie; carregar(); });
+  atualizarSeriesDoEnvio(series);
+}
+
+async function salvarSeries(series) {
+  perfil = await api.alterarPerfil({ series });
+  desenhar();
+  avisar('Séries atualizadas.');
 }
 
 function desenhar() {
   desenharCartoes();
+  desenharSeries();
   const itens = visiveis();
   desenharResumo(itens.length);
   $('lista').replaceChildren(...itens.map((item) =>
@@ -102,11 +136,12 @@ async function carregar() {
 
 // Com filtro ligado, a lista não traz tudo: o resumo precisa de outra consulta.
 async function aoGuardar() {
+  atualizarEspaco();
   await carregar();
   if (!estado.serie && !estado.busca) return;
   try {
     estado.todos = await api.listar({ serie: '', busca: '' });
-    desenharCartoes();
+    desenhar();
   } catch { /* a lista já apareceu; o resumo se acerta na próxima carga */ }
 }
 
@@ -161,6 +196,7 @@ async function excluir(item) {
     await api.excluir(item.id);
     for (const lista of ['itens', 'todos']) estado[lista] = estado[lista].filter((i) => i.id !== item.id);
     desenhar();
+    atualizarEspaco();
     avisar('Arquivo excluído.');
   } catch (erro) {
     avisarErro(erro.message);
@@ -178,17 +214,20 @@ function ligarControles() {
   };
   $('ordem').onchange = (ev) => { estado.ordem = ev.target.value; desenhar(); };
   marcarCategoria = filtroCategorias(opcoes.categorias, (categoria) => { estado.categoria = categoria; desenhar(); });
-  marcarSerie = filtroSeries(opcoes.series, (serie) => { estado.serie = serie; carregar(); });
 }
 
 export async function abrirAcervo() {
-  opcoes = await api.opcoes();
+  [opcoes, perfil] = await Promise.all([api.opcoes(), api.perfil()]);
+  todasSeries = opcoes.series;
+  marcarSerie = undefined;
   $('ordem').value = estado.ordem;
   $('busca').value = '';
   ligarControles();
   iniciarEdicao({ aoSalvar: salvarEdicao });
-  iniciarPerfil();
+  iniciarPerfil(perfil);
+  iniciarSeries({ todas: todasSeries, escolhidas: () => perfil.series, aoSalvar: salvarSeries });
   iniciarPrevia();
   iniciarEnvio({ opcoes, aoGuardar });
+  atualizarEspaco();
   await carregar();
 }

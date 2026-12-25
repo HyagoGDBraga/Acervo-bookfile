@@ -23,7 +23,6 @@
 .conta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .conta button { padding-inline: .6rem; }
 #abrir-perfil { flex: 1 1 100%; justify-content: flex-start; min-width: 0; }
-.inicial { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; color: var(--lateral-forte); background: var(--lateral-ativa); }
 .conta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conta button.discreto { color: var(--lateral-forte); }
 .conta button.discreto:hover { background: var(--lateral-sobre); }
@@ -38,6 +37,8 @@
 
 .series { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
 .series button { min-height: 36px; padding: .25rem .9rem; border-radius: 99px; }
+#series { display: contents; }
+#escolher-series { padding-inline: .6rem; }
 .series button[aria-pressed="true"] { background: var(--realce); border-color: var(--cor); color: var(--cor-forte); font-weight: 600; }
 
 .titulo-lista { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin: 1.75rem 0 .75rem; }
@@ -46,9 +47,15 @@
 
 /* Resumo */
 .cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1.25rem 0 0; }
-.cartoes div { display: flex; flex-direction: column; justify-content: space-between; padding: .75rem 1rem; background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; }
+.cartoes div { display: flex; flex-direction: column; gap: .15rem; padding: .75rem 1rem; background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; }
 .cartoes dt { color: var(--suave); font-size: .875rem; }
 .cartoes dd { margin: 0; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+#detalhe-espaco { font-weight: 400; }
+#limite-espaco { font-size: 1rem; }
+#barra-espaco { display: block; width: 100%; height: 8px; margin: .35rem 0; accent-color: var(--cor); }
+#barra-espaco.quase-cheio { accent-color: var(--perigo); }
+#meu-espaco { display: block; font-size: .8125rem; line-height: 1.3; }
 
 /* Lista */
 .lista { background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; }
@@ -99,7 +106,8 @@
   .conta span { display: none; }
   #abrir-perfil { flex: none; }
   .categorias { grid-column: 1 / -1; grid-row: 2; flex-direction: row; overflow-x: auto; padding: 2px 16px 4px; }
-  .cartoes { gap: .5rem; }
+  .cartoes { grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .cartoes div:last-child { grid-column: 1 / -1; }
   .cartoes div { padding: .6rem .7rem; }
   .cartoes dt { font-size: .8125rem; line-height: 1.25; }
   .cartoes dd { font-size: 1.1rem; }

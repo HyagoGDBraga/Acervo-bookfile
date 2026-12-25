@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike } from 'drizzle-orm';
+import { and, desc, eq, ilike, sum } from 'drizzle-orm';
 import { executar } from '../../db/executar.js';
 import { arquivos } from '../../db/schema.js';
 
@@ -25,6 +25,11 @@ export function repoArquivos(db) {
     ),
     porId: (usuarioId, id) => buscarUm(doUsuario(usuarioId, eq(arquivos.id, id))),
     porHash: (usuarioId, hash) => buscarUm(doUsuario(usuarioId, eq(arquivos.hash, hash))),
+    // A exceção: soma o acervo de todos, porque o espaço do Supabase é um só.
+    async bytesDeTodos() {
+      const [{ total }] = await executar(db.select({ total: sum(arquivos.tamanho).mapWith(Number) }).from(arquivos));
+      return total ?? 0;
+    },
     async criar(dados) {
       const [item] = await executar(db.insert(arquivos).values(dados).returning());
       return item;

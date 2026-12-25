@@ -10,6 +10,10 @@ export function rotasArquivos({ servico, maxMb }) {
     res.json({ categorias: CATEGORIAS, series: SERIES, extensoes: EXTENSOES, maxMb });
   });
 
+  rotas.get('/espaco', async (req, res) => {
+    res.json(await servico.espaco());
+  });
+
   rotas.get('/', async (req, res) => {
     res.json(await servico.listar(req.usuarioId, req.query));
   });

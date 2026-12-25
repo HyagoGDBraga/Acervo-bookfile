@@ -10,6 +10,8 @@ export const usuarios = pgTable('usuarios', {
   nome: text().notNull(),
   email: text().notNull().unique(),
   senha_hash: text().notNull(),
+  foto: text(), // data URL pequena, já reduzida pelo navegador
+  series: text().array(), // null = ainda não escolheu; vale o padrão
   criado_em: criadoEm(),
 }).enableRLS();
 

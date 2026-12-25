@@ -58,6 +58,9 @@ async function conteudo(id, signal) {
 export const api = {
   entrar: (dados) => pedir('/auth/login', { metodo: 'POST', json: dados }),
   cadastrar: (dados) => pedir('/auth/cadastro', { metodo: 'POST', json: dados }),
+  perfil: () => pedir('/perfil'),
+  alterarPerfil: (mudancas) => pedir('/perfil', { metodo: 'PATCH', json: mudancas }),
+  espaco: () => pedir('/arquivos/espaco'),
   opcoes: () => pedir('/arquivos/opcoes'),
   listar: (filtros) => pedir(`/arquivos?${new URLSearchParams(filtros)}`),
   enviar,
