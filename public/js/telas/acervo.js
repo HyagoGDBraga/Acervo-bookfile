@@ -2,6 +2,7 @@ import { api } from '../api.js';
 import { avisar, avisarErro } from '../componentes/avisos.js';
 import { confirmar } from '../componentes/confirmar.js';
 import { abrirEnvio, envioEmAndamento, iniciarEnvio } from '../componentes/envio.js';
+import { abrirEdicao, iniciarEdicao } from '../componentes/editar.js';
 import { filtroCategorias, filtroSeries } from '../componentes/filtros.js';
 import { criarItem } from '../componentes/item.js';
 import { iniciarPerfil } from '../componentes/perfil.js';
@@ -68,7 +69,7 @@ function desenhar() {
   const itens = visiveis();
   desenharResumo(itens.length);
   $('lista').replaceChildren(...itens.map((item) =>
-    criarItem(item, opcoes, { aoAlterar: alterar, aoVer: ver, aoBaixar: baixar, aoExcluir: excluir })));
+    criarItem(item, opcoes, { aoAlterar: alterar, aoVer: ver, aoEditar: editar, aoBaixar: baixar, aoExcluir: excluir })));
   $('vazio').hidden = itens.length > 0;
   if (!itens.length) desenharVazio();
 }
@@ -118,6 +119,14 @@ async function baixar(item) {
   }
 }
 
+const editar = (item) => abrirEdicao(item, opcoes);
+
+async function salvarEdicao(item, mudancas) {
+  const salvo = await api.alterar(item.id, mudancas);
+  avisar(`Salvo em ${salvo.categoria}, ${salvo.serie}.`);
+  await carregar(); // o nome novo pode mudar a ordem e o resultado da busca
+}
+
 const ver = (item) => abrirPrevia(item, { aoBaixar: baixar });
 
 async function excluir(item) {
@@ -156,6 +165,7 @@ export async function abrirAcervo() {
   $('ordem').value = estado.ordem;
   $('busca').value = '';
   ligarControles();
+  iniciarEdicao({ aoSalvar: salvarEdicao });
   iniciarPerfil();
   iniciarPrevia();
   iniciarEnvio({ opcoes, aoGuardar: carregar });

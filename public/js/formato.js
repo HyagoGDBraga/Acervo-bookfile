@@ -12,6 +12,12 @@ const GRUPOS = {
 
 export const extensaoDe = (nome) => nome.match(/[^.]\.([^.]+)$/)?.[1].toLowerCase() ?? '';
 
+export function separarExtensao(nome) {
+  const extensao = extensaoDe(nome);
+  const corte = extensao ? nome.length - extensao.length - 1 : nome.length;
+  return { base: nome.slice(0, corte), extensao: nome.slice(corte) };
+}
+
 export function tipoDe(nome) {
   const extensao = extensaoDe(nome);
   const grupo = Object.keys(GRUPOS).find((g) => GRUPOS[g].includes(extensao)) ?? 'outro';

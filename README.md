@@ -82,7 +82,7 @@ npm run instalador   # cria desktop/dist/Instalar-Meu-Acervo.exe
       js/api.js          toda conversa com o servidor
       js/formato.js      funções puras (tamanho, tipo, ordenação)
       js/telas/          login e acervo
-      js/componentes/    lista, filtros, envio, prévia, perfil, confirmação e avisos
+      js/componentes/    lista, filtros, envio, edição, prévia, perfil, confirmação e avisos
       js/tema.js         cor e modo escolhidos no perfil
       css/               as cores de cada tema ficam em temas.css
       vendor/            biblioteca que mostra slides .pptx
@@ -110,7 +110,7 @@ Nunca edite uma migração que já foi aplicada.
 | POST | /api/arquivos | upload (multipart, campo `arquivo`) |
 | GET | /api/arquivos/:id/download | link temporário |
 | GET | /api/arquivos/:id/previa | link temporário para ver sem baixar |
-| PATCH | /api/arquivos/:id | muda categoria ou série |
+| PATCH | /api/arquivos/:id | muda nome, categoria ou série |
 | DELETE | /api/arquivos/:id | exclui |
 | GET | /api/saude | servidor no ar, e se banco e storage respondem (sem login) |
 

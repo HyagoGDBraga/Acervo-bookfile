@@ -54,6 +54,11 @@ button.so-icone.perigo:hover { color: var(--perigo); }
 .janela-pequena h2, .janela-pequena p { overflow-wrap: anywhere; }
 .acoes { display: flex; justify-content: flex-end; gap: .5rem; }
 
+/* Edição */
+.campo { display: grid; gap: .25rem; min-width: 0; }
+.com-extensao { display: flex; align-items: center; gap: .5rem; }
+.com-extensao input { flex: 1; min-width: 0; }
+
 /* Perfil */
 .perfil-nome { margin: .25rem 0 1rem; font-weight: 600; overflow-wrap: anywhere; }
 .escolhas { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }

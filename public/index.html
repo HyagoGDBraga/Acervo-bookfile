@@ -124,6 +124,27 @@
     </div>
   </dialog>
 
+  <dialog id="editar" class="janela janela-pequena" aria-labelledby="editar-titulo">
+    <form id="form-editar">
+      <header>
+        <h2 id="editar-titulo">Editar arquivo</h2>
+        <button type="button" id="fechar-editar" class="so-icone" aria-label="Fechar">
+          <svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg>
+        </button>
+      </header>
+      <label class="campo">Nome
+        <span class="com-extensao"><input name="nome" maxlength="190" autocomplete="off" required><span id="editar-extensao" class="suave"></span></span>
+      </label>
+      <label class="campo">Categoria <select name="categoria"></select></label>
+      <label class="campo">Série <select name="serie"></select></label>
+      <p id="erro-editar" class="erro" role="alert"></p>
+      <div class="acoes">
+        <button type="button" id="cancelar-editar">Cancelar</button>
+        <button id="salvar-editar" class="principal">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="perfil" class="janela janela-pequena" aria-labelledby="perfil-titulo">
     <header>
       <h2 id="perfil-titulo">Perfil</h2>
@@ -170,6 +191,7 @@
     <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11.5M7.5 11l4.5 4.5 4.5-4.5M4 15v4.5h16V15"/></symbol>
     <symbol id="i-excluir" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.3 10.5V16m3.4-5.5V16"/></symbol>
     <symbol id="i-perfil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c.8-4 4-6 8-6s7.2 2 8 6"/></symbol>
+    <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19 4 20ZM14 6.5l3.5 3.5"/></symbol>
     <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
 </body>

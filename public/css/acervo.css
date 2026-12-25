@@ -95,4 +95,5 @@
   .topo { flex-direction: column; }
   .busca { flex: none; }
   .item .ver { display: none; } /* no celular, toque no nome */
+  .item .botoes button { width: 36px; }
 }

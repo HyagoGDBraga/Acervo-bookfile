@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { extname } from 'node:path';
 import { ErroDuplicado, ErroHttp } from '../../lib/erros.js';
 import { CATEGORIAS, SERIES, normalizar, sugerirCategoria, sugerirSerie } from './categorias.js';
 import { identificarTipo } from './tipos.js';
@@ -17,6 +18,15 @@ const escolher = (valor, lista, campo) => {
 };
 const lerCategoria = (valor) => escolher(valor, CATEGORIAS, 'Categoria');
 const lerSerie = (valor) => escolher(valor, SERIES, 'Série');
+
+// A extensão original é mantida: sem ela, o arquivo não abriria depois de baixado.
+const lerNome = (valor, nomeAtual) => {
+  const extensao = extname(nomeAtual);
+  let base = String(valor).normalize('NFC').replace(/\p{Cc}/gu, '').trim();
+  if (extname(base).toLowerCase() === extensao.toLowerCase()) base = base.slice(0, -extensao.length).trim();
+  if (!base || base.toLowerCase() === extensao.toLowerCase()) throw new ErroHttp(400, 'Escreva um nome para o arquivo.');
+  return base.slice(0, 200 - extensao.length) + extensao;
+};
 
 const jaGuardado = (item) => new ErroHttp(409, item
   ? `Você já tem esse arquivo: "${item.nome}" (${item.categoria}, ${item.serie}).`
@@ -86,6 +96,10 @@ export function servicoArquivos({ arquivos, storage }) {
     async alterar(usuarioId, id, dados = {}) {
       const item = await buscarMeu(usuarioId, id);
       const mudancas = {};
+      if (dados.nome !== undefined) {
+        mudancas.nome = lerNome(dados.nome, item.nome);
+        mudancas.nome_busca = normalizar(mudancas.nome);
+      }
       if (dados.categoria) mudancas.categoria = lerCategoria(dados.categoria);
       if (dados.serie) mudancas.serie = lerSerie(dados.serie);
       if (!Object.keys(mudancas).length) throw new ErroHttp(400, 'Nada para alterar.');

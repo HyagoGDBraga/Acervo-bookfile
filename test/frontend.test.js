@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contarPor, decodificarTexto, formatarTamanho, motivoRecusa, ordenar, previaDe, tipoDe } from '../public/js/formato.js';
+import { contarPor, decodificarTexto, formatarTamanho, motivoRecusa, ordenar, previaDe, separarExtensao, tipoDe } from '../public/js/formato.js';
 
 test('tipo e tamanho', () => {
   assert.deepEqual(tipoDe('Aula 1.final.PPTX'), { rotulo: 'PPTX', grupo: 'slides' });
@@ -35,4 +35,9 @@ test('prévia: tipos aceitos e acentos de arquivos antigos', () => {
   assert.equal(previaDe('aula.ppt').tipo, null);
   assert.equal(decodificarTexto(new TextEncoder().encode('avaliação')), 'avaliação');
   assert.equal(decodificarTexto(Uint8Array.from([0xe7, 0xe3, 0x6f])), 'ção');
+});
+
+test('separa a extensão do nome para editar', () => {
+  assert.deepEqual(separarExtensao('Aula 1.5.PDF'), { base: 'Aula 1.5', extensao: '.PDF' });
+  assert.deepEqual(separarExtensao('sem ponto'), { base: 'sem ponto', extensao: '' });
 });

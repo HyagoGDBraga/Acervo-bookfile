@@ -1,7 +1,7 @@
 import { el, icone, preencherSelect } from '../dom.js';
 import { formatarData, formatarTamanho, tipoDe } from '../formato.js';
 
-export function criarItem(item, opcoes, { aoAlterar, aoVer, aoBaixar, aoExcluir }) {
+export function criarItem(item, opcoes, { aoAlterar, aoVer, aoEditar, aoBaixar, aoExcluir }) {
   const { rotulo, grupo } = tipoDe(item.nome);
 
   const seletor = (campo, rotuloCampo, valores) => {
@@ -39,6 +39,7 @@ export function criarItem(item, opcoes, { aoAlterar, aoVer, aoBaixar, aoExcluir 
       seletor('serie', 'Série', opcoes.series)),
     el('div', { className: 'botoes' },
       botao('ver', 'Ver', 'ver', aoVer),
+      botao('editar', 'Editar', '', aoEditar),
       botao('baixar', 'Baixar', '', aoBaixar),
       botao('excluir', 'Excluir', 'perigo', aoExcluir)));
 }

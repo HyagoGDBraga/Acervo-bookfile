@@ -99,6 +99,15 @@ test('download, mudança de categoria e exclusão', async () => {
   assert.doesNotMatch(previa.url, /download=/);
   const mudou = await chamar(`/api/arquivos/${id}`, { t: token, method: 'PATCH', json: { categoria: 'Livros' } });
   assert.equal((await mudou.json()).categoria, 'Livros');
+
+  const renomear = async (nome, t = token) => chamar(`/api/arquivos/${id}`, { t, method: 'PATCH', json: { nome } });
+  assert.equal((await (await renomear('Revisão 1.5')).json()).nome, 'Revisão 1.5.pdf');
+  assert.equal((await (await renomear(' Avaliação.PDF ')).json()).nome, 'Avaliação.pdf');
+  assert.equal((await (await chamar('/api/arquivos?busca=avaliacao', { t: token })).json()).length, 1);
+  assert.equal((await renomear('   ')).status, 400);
+  assert.equal((await renomear('.pdf')).status, 400);
+  assert.equal((await renomear('x', outro)).status, 404);
+
   assert.equal((await chamar(`/api/arquivos/${id}`, { t: token, method: 'DELETE' })).status, 204);
   assert.equal(mem.blobs.size, 0);
 });
