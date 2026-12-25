@@ -31,6 +31,10 @@ export function rotasArquivos({ servico, maxMb }) {
     res.json({ url: await servico.linkPrevia(req.usuarioId, req.params.id) });
   });
 
+  rotas.patch('/', async (req, res) => {
+    res.json(await servico.alterarVarios(req.usuarioId, req.body));
+  });
+
   rotas.patch('/:id', async (req, res) => {
     res.json(await servico.alterar(req.usuarioId, req.params.id, req.body));
   });

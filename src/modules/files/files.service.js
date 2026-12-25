@@ -30,6 +30,16 @@ const lerNome = (valor, nomeAtual) => {
   return base.slice(0, 200 - extensao.length) + extensao;
 };
 
+const lerDestino = (dados) => {
+  const destino = {};
+  if (dados.categoria) destino.categoria = lerCategoria(dados.categoria);
+  if (dados.serie) destino.serie = lerSerie(dados.serie);
+  if (dados.disciplina) destino.disciplina = lerDisciplina(dados.disciplina);
+  return destino;
+};
+
+const MAX_DE_UMA_VEZ = 200; // cabe no limite de 10 kB do JSON
+
 const jaGuardado = (item) => new ErroHttp(409, item
   ? `Você já tem esse arquivo: "${item.nome}" (${item.categoria}, ${item.serie}).`
   : 'Você já tem esse arquivo.');
@@ -103,16 +113,24 @@ export function servicoArquivos({ arquivos, storage, usuarios, espacoGb = 1 }) {
 
     async alterar(usuarioId, id, dados = {}) {
       const item = await buscarMeu(usuarioId, id);
-      const mudancas = {};
+      const mudancas = lerDestino(dados);
       if (dados.nome !== undefined) {
         mudancas.nome = lerNome(dados.nome, item.nome);
         mudancas.nome_busca = normalizar(mudancas.nome);
       }
-      if (dados.categoria) mudancas.categoria = lerCategoria(dados.categoria);
-      if (dados.serie) mudancas.serie = lerSerie(dados.serie);
-      if (dados.disciplina) mudancas.disciplina = lerDisciplina(dados.disciplina);
       if (!Object.keys(mudancas).length) throw new ErroHttp(400, 'Nada para alterar.');
       return publico(await arquivos.atualizar(usuarioId, item.id, mudancas));
+    },
+
+    // Devolve só os que mudaram: os que não são do usuário ficam de fora.
+    async alterarVarios(usuarioId, dados = {}) {
+      const { ids } = dados;
+      if (!Array.isArray(ids) || !ids.length || ids.length > MAX_DE_UMA_VEZ || ids.some((id) => !UUID.test(id))) {
+        throw new ErroHttp(400, `Marque de 1 a ${MAX_DE_UMA_VEZ} arquivos.`);
+      }
+      const mudancas = lerDestino(dados);
+      if (!Object.keys(mudancas).length) throw new ErroHttp(400, 'Nada para alterar.');
+      return (await arquivos.atualizarVarios(usuarioId, ids, mudancas)).map(publico);
     },
 
     // Storage primeiro: se o banco falhar depois, o item continua na lista

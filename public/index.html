@@ -104,10 +104,29 @@
             <option value="tamanho">Tamanho</option>
           </select>
         </label>
+        <button type="button" id="selecionar" hidden>
+          <svg class="icone" aria-hidden="true"><use href="#i-atividade"/></svg>
+          Selecionar vários
+        </button>
       </div>
 
       <ul id="lista" class="lista"></ul>
       <div id="vazio" class="vazio" hidden></div>
+
+      <form id="barra-selecao" class="barra-selecao" aria-label="Mudar vários arquivos" hidden>
+        <div class="selecao-topo">
+          <strong id="selecao-total" role="status"></strong>
+          <button type="button" id="marcar-todos" class="discreto"></button>
+          <button type="button" id="sair-selecao" class="so-icone" title="Sair da seleção" aria-label="Sair da seleção">
+            <svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg>
+          </button>
+        </div>
+        <label>Disciplina <select name="disciplina"></select></label>
+        <label>Série <select name="serie"></select></label>
+        <label>Categoria <select name="categoria"></select></label>
+        <button id="aplicar-selecao" class="principal" disabled>Aplicar</button>
+        <p id="erro-selecao" class="erro" role="alert"></p>
+      </form>
     </main>
   </div>
 

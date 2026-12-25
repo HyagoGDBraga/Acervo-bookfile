@@ -65,6 +65,7 @@ export const api = {
   listar: (filtros) => pedir(`/arquivos?${new URLSearchParams(filtros)}`),
   enviar,
   alterar: (id, mudancas) => pedir(`/arquivos/${id}`, { metodo: 'PATCH', json: mudancas }),
+  alterarVarios: (ids, mudancas) => pedir('/arquivos', { metodo: 'PATCH', json: { ids, ...mudancas } }),
   excluir: (id) => pedir(`/arquivos/${id}`, { metodo: 'DELETE' }),
   linkPrevia,
   conteudo,

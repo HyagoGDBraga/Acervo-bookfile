@@ -64,7 +64,7 @@
 .lista[aria-busy="true"] { opacity: .6; }
 .item {
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) 190px 142px 160px auto;
+  grid-template-columns: var(--coluna-tipo, 46px) minmax(0, 1fr) 190px 142px 160px auto;
   align-items: center;
   gap: .75rem;
   padding: .65rem .75rem .65rem 1rem;
@@ -85,11 +85,43 @@
 .tipo-planilha { background: #2f7658; }
 .tipo-imagem { background: #86489c; }
 
+/* Seleção de vários */
+.marcar input { display: none; }
+.selecionando { --coluna-tipo: 82px; }
+.selecionando .item { cursor: pointer; }
+.selecionando .item:has(.marcar :checked) { background: var(--realce); }
+.selecionando .marcar { display: grid; grid-template-columns: 24px 46px; align-items: center; gap: 12px; cursor: pointer; }
+.selecionando .marcar input { display: block; width: 22px; height: 22px; min-height: 0; margin: 0; accent-color: var(--cor); }
+.selecionando :is(.botoes, .ajustes) { pointer-events: none; opacity: .55; }
+.selecionando .botoes { visibility: hidden; }
+.barra-selecao {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: .6rem .75rem;
+  margin-top: 1rem;
+  padding: .75rem 1rem 1rem;
+  background: var(--superficie);
+  border: 1px solid var(--cor);
+  border-radius: 14px;
+  box-shadow: var(--sombra);
+}
+.barra-selecao label { display: grid; gap: .2rem; min-width: 0; font-size: .875rem; color: var(--suave); }
+.barra-selecao select { width: 100%; font-size: 1rem; color: var(--texto); }
+.barra-selecao .erro { grid-column: 1 / -1; }
+.selecao-topo { grid-column: 1 / -1; display: flex; align-items: center; gap: .5rem; }
+.selecao-topo .so-icone { margin-left: auto; }
+/* A barra ocupa o rodapé: os avisos sobem para o topo. */
+body:has(.barra-selecao:not([hidden])) .avisos { top: 16px; bottom: auto; }
+
 .vazio { display: grid; justify-items: center; gap: .75rem; padding: 4rem 1rem; text-align: center; }
 .vazio p { max-width: 46ch; color: var(--suave); }
 
 @media (max-width: 1400px) {
-  .item { grid-template-columns: 46px minmax(0, 1fr) auto; row-gap: .25rem; }
+  .item { grid-template-columns: var(--coluna-tipo, 46px) minmax(0, 1fr) auto; row-gap: .25rem; }
   .item .info { grid-column: 2; grid-row: 1; }
   .item .botoes { grid-column: 3; grid-row: 1; }
   .item .ajustes { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .25rem; margin-left: -.7rem; }
@@ -117,6 +149,7 @@
   .item .ajustes { grid-column: 1 / -1; margin: 0 0 0 -.7rem; }
   .item .ajustes select { flex: 1 1 40%; }
   .item .ajustes select:first-child { flex-basis: 100%; }
+  .barra-selecao { grid-template-columns: 1fr 1fr; bottom: 8px; padding: .5rem .75rem .75rem; }
   .item .ver { display: none; } /* no celular, toque no nome */
   .item .botoes button { width: 36px; }
 }

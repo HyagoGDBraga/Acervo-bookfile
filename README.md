@@ -115,6 +115,7 @@ Nunca edite uma migração que já foi aplicada.
 | GET | /api/arquivos/:id/download | link temporário |
 | GET | /api/arquivos/:id/previa | link temporário para ver sem baixar |
 | PATCH | /api/arquivos/:id | muda nome, categoria, série ou disciplina |
+| PATCH | /api/arquivos | muda categoria, série ou disciplina de vários (`ids`, até 200) |
 | DELETE | /api/arquivos/:id | exclui |
 | GET | /api/saude | servidor no ar, e se banco e storage respondem (sem login) |
 

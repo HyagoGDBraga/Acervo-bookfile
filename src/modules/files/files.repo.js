@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, sum } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, sum } from 'drizzle-orm';
 import { executar } from '../../db/executar.js';
 import { arquivos } from '../../db/schema.js';
 
@@ -41,6 +41,9 @@ export function repoArquivos(db) {
       );
       return item;
     },
+    atualizarVarios: (usuarioId, ids, mudancas) => executar(
+      db.update(arquivos).set(mudancas).where(doUsuario(usuarioId, inArray(arquivos.id, ids))).returning(),
+    ),
     async apagar(usuarioId, id) {
       await executar(db.delete(arquivos).where(doUsuario(usuarioId, eq(arquivos.id, id))));
     },

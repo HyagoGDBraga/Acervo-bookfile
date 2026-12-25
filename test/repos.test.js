@@ -71,6 +71,8 @@ test('um usuário não alcança o arquivo do outro', async () => {
   await arquivos.apagar(ana.id, item.id);
   assert.equal(await arquivos.atualizar(ana.id, item.id, { serie: 'Geral' }), undefined);
   assert.equal((await arquivos.atualizar(bia.id, item.id, { serie: '9º ano' })).serie, '9º ano');
+  assert.deepEqual(await arquivos.atualizarVarios(ana.id, [item.id], { serie: 'Geral' }), []);
+  assert.deepEqual((await arquivos.atualizarVarios(bia.id, [item.id], { disciplina: 'Artes' })).map((i) => i.disciplina), ['Artes']);
   await arquivos.apagar(bia.id, item.id);
   assert.deepEqual(await nomes(bia), []);
 });

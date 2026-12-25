@@ -33,6 +33,7 @@ export function emMemoria() {
         const i = { id: randomUUID(), criado_em: new Date().toISOString(), ...d }; itens.push(i); return i;
       },
       atualizar: async (u, id, m) => Object.assign(meu(u, 'id', id), m),
+      atualizarVarios: async (u, ids, m) => itens.filter((i) => i.usuario_id === u && ids.includes(i.id)).map((i) => Object.assign(i, m)),
       apagar: async (u, id) => { itens = itens.filter((i) => !(i.usuario_id === u && i.id === id)); },
     },
     storage: {

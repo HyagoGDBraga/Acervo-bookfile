@@ -8,6 +8,7 @@ import { filtroCategorias, filtroDisciplinas, filtroSeries } from '../componente
 import { criarItem } from '../componentes/item.js';
 import { iniciarPerfil } from '../componentes/perfil.js';
 import { abrirPrevia, iniciarPrevia } from '../componentes/previa.js';
+import { iniciarSelecao, selecionando, sincronizarSelecao } from '../componentes/selecao.js';
 import { $, el } from '../dom.js';
 import { contarPor, formatarTamanho, lugarDe, ordenar, plural, resumirAcervo } from '../formato.js';
 
@@ -153,6 +154,7 @@ function desenhar() {
   desenharResumo(itens.length);
   $('lista').replaceChildren(...itens.map((item) =>
     criarItem(item, opcoes, { aoAlterar: alterar, aoVer: ver, aoEditar: editar, aoBaixar: baixar, aoExcluir: excluir })));
+  sincronizarSelecao(itens, opcoes);
   $('vazio').hidden = itens.length > 0;
   if (!itens.length) desenharVazio();
 }
@@ -204,6 +206,22 @@ async function alterar(item, mudancas) {
   else desenhar();
 }
 
+const POR_VEZ = 200; // limite do servidor
+
+async function alterarVarios(ids, mudancas) {
+  let mudados = 0;
+  try {
+    for (let i = 0; i < ids.length; i += POR_VEZ) {
+      mudados += (await api.alterarVarios(ids.slice(i, i + POR_VEZ), mudancas)).length;
+    }
+  } finally {
+    if (mudados) {
+      avisar(plural(mudados, 'arquivo atualizado.', 'arquivos atualizados.'));
+      await carregar();
+    }
+  }
+}
+
 async function baixar(item) {
   try {
     const link = el('a', { href: await api.linkDownload(item.id) });
@@ -223,7 +241,8 @@ async function salvarEdicao(item, mudancas) {
   await carregar(); // o nome novo pode mudar a ordem e o resultado da busca
 }
 
-const ver = (item) => abrirPrevia(item, { aoBaixar: baixar });
+// Ao selecionar vários, o clique no nome marca em vez de abrir.
+const ver = (item) => { if (!selecionando()) return abrirPrevia(item, { aoBaixar: baixar }); };
 
 async function excluir(item) {
   const certeza = await confirmar({
@@ -265,6 +284,7 @@ export async function abrirAcervo() {
   iniciarEdicao({ aoSalvar: salvarEdicao });
   iniciarPerfil(perfil);
   iniciarPrevia();
+  iniciarSelecao({ aoAplicar: alterarVarios });
   iniciarEnvio({ opcoes, aoGuardar });
   atualizarEspaco();
   await carregar();

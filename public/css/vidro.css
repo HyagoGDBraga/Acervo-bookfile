@@ -19,7 +19,7 @@
   }
   .login { background: none; }
 
-  .lateral, .janela, .login-cartao {
+  .lateral, .janela, .login-cartao, .barra-selecao {
     background: rgb(22 20 40 / .72);
     backdrop-filter: blur(18px) saturate(140%);
   }
@@ -36,6 +36,7 @@
   }
   .lista { display: grid; gap: .6rem; background: none; border: 0; }
   .item { transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+  .selecionando .item:has(.marcar :checked) { background: rgb(124 58 237 / .2); border-color: rgb(139 92 246 / .6); }
   .item:hover { background: rgb(124 58 237 / .1); border-color: rgb(139 92 246 / .45); transform: translateY(-1px); }
 
   input, select, button:not(.principal, .discreto, .so-icone, .nome, [aria-pressed="true"]) { background-color: var(--vidro); border-color: var(--vidro-borda); }

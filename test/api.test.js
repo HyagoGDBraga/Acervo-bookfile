@@ -140,6 +140,16 @@ test('disciplina: escolha do professor, envio, filtro e troca', async () => {
   assert.equal((await (await mudar('História')).json()).disciplina, 'História');
   assert.equal((await mudar('Magia')).status, 400);
   assert.deepEqual(await achar('Artes'), []);
+
+  const varios = (t, json) => chamar('/api/arquivos', { t, method: 'PATCH', json });
+  const ids = [item.id, manual.id];
+  const mudados = await (await varios(token, { ids, disciplina: 'Artes', serie: '6º ano' })).json();
+  assert.deepEqual(mudados.map((i) => [i.disciplina, i.serie, i.caminho]), Array(2).fill(['Artes', '6º ano', undefined]));
+  assert.deepEqual(await (await varios(outro, { ids, disciplina: 'História' })).json(), []);
+  assert.equal((await achar('Artes')).length, 2);
+  for (const ruim of [{ ids }, { ids: [], serie: 'Geral' }, { ids: ['x'], serie: 'Geral' }, { ids, disciplina: 'Magia' }, { serie: 'Geral' }]) {
+    assert.equal((await varios(token, ruim)).status, 400);
+  }
   for (const { id: apagar } of [item, manual]) await chamar(`/api/arquivos/${apagar}`, { t: token, method: 'DELETE' });
 });
 

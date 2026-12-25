@@ -30,7 +30,9 @@ export function criarItem(item, opcoes, { aoAlterar, aoVer, aoEditar, aoBaixar, 
   }, icone(nome));
 
   return el('li', { className: 'item' },
-    el('span', { className: `tipo tipo-${grupo}`, textContent: rotulo, 'aria-hidden': 'true' }),
+    el('label', { className: 'marcar' },
+      el('input', { type: 'checkbox', value: item.id, 'aria-label': `Marcar ${item.nome}` }), // só aparece ao selecionar vários
+      el('span', { className: `tipo tipo-${grupo}`, textContent: rotulo, 'aria-hidden': 'true' })),
     el('div', { className: 'info' },
       el('button', { type: 'button', className: 'nome', textContent: item.nome, title: 'Ver arquivo', onclick: () => aoVer(item) }),
       el('small', { textContent: `${formatarTamanho(item.tamanho)}, guardado em ${formatarData(item.criado_em)}` })),
