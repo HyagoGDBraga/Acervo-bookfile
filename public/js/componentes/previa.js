@@ -1,6 +1,7 @@
 import { api } from '../api.js';
 import { $, el } from '../dom.js';
 import { decodificarTexto, previaDe } from '../formato.js';
+import { mostrarDocumento } from './documento.js';
 import { mostrarSlides } from './slides.js';
 
 // O tipo vem daqui, e não do servidor de arquivos, para o navegador nunca
@@ -22,6 +23,7 @@ async function montar(item, sinal) {
   const conteudo = await api.conteudo(item.id, sinal);
   if (tipo === 'texto') return el('pre', { textContent: decodificarTexto(await conteudo.arrayBuffer()), tabIndex: 0 });
 
+  if (tipo === 'documento') return mostrarDocumento(conteudo, $('previa-corpo'), sinal);
   if (tipo === 'slides') return mostrarSlides(conteudo, $('previa-corpo'), sinal);
 
   const url = URL.createObjectURL(new Blob([conteudo], { type: MIME[extensao] }));
@@ -37,7 +39,7 @@ export async function abrirPrevia(item, { aoBaixar }) {
 
   $('previa-titulo').textContent = item.nome;
   $('previa-baixar').onclick = () => aoBaixar(item);
-  $('previa-aba').hidden = ['slides', null].includes(previaDe(item.nome).tipo); // o navegador só baixaria
+  $('previa-aba').hidden = ['slides', 'documento', null].includes(previaDe(item.nome).tipo); // o navegador só baixaria
   $('previa-aba').onclick = () => abrirEmAba(item);
   $('previa-corpo').replaceChildren(aviso('Carregando...'));
   $('previa').showModal();

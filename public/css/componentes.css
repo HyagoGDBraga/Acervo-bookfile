@@ -80,6 +80,15 @@ button.so-icone.perigo:hover { color: var(--perigo); }
 .previa-corpo img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .previa-corpo pre { margin: 0; padding: 1rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 .previa-slides { min-width: 0; min-height: 0; padding: 1rem; overflow-y: auto; scrollbar-gutter: stable; }
+/* A folha é sempre branca, também no modo escuro. */
+.previa-documento { min-width: 0; min-height: 0; overflow: auto; color: #000; color-scheme: light; }
+.previa-documento .docx-wrapper { padding: 1rem; background: none; }
+.previa-documento.estreita .docx-wrapper { padding: .5rem; }
+.previa-documento.estreita section.docx { width: 100%; padding: 1rem !important; overflow-x: auto; }
+.previa-documento.estreita :is(header, footer) { margin-block: 0 !important; min-height: 0 !important; }
+.previa-documento.estreita article div { max-width: 100%; height: auto !important; }
+.previa-documento.estreita img { max-width: 100%; height: auto !important; }
+
 /* Como no PowerPoint, a tabela cresce com o texto em vez de ser cortada. */
 .previa-slides :has(> table) { overflow: visible !important; }
 .previa-aviso { place-self: center; padding: 1rem; text-align: center; color: var(--suave); }

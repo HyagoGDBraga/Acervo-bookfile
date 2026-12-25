@@ -24,7 +24,7 @@ export function tipoDe(nome) {
   return { rotulo: extensao.toUpperCase(), grupo };
 }
 
-const PREVIAS = { pdf: 'pdf', png: 'imagem', jpg: 'imagem', jpeg: 'imagem', txt: 'texto', pptx: 'slides' };
+const PREVIAS = { pdf: 'pdf', png: 'imagem', jpg: 'imagem', jpeg: 'imagem', txt: 'texto', pptx: 'slides', docx: 'documento' };
 
 // `tipo` é null quando o navegador não sabe mostrar o arquivo.
 export function previaDe(nome) {
