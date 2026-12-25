@@ -25,8 +25,8 @@ button {
 button:hover { background: var(--realce); }
 button:disabled { opacity: .55; cursor: default; }
 
-button.principal { background: var(--cor); border-color: var(--cor); color: var(--sobre-cor); font-weight: 600; }
-button.principal:hover:not(:disabled) { background: var(--cor-forte); border-color: var(--cor-forte); }
+button.principal { background: var(--botao, var(--cor)); border-color: var(--botao, var(--cor)); color: var(--sobre-cor); font-weight: 600; }
+button.principal:hover:not(:disabled) { background: var(--botao-forte, var(--cor-forte)); border-color: var(--botao-forte, var(--cor-forte)); }
 button.discreto { background: none; border-color: transparent; color: var(--cor); }
 button.discreto:hover { text-decoration: underline; }
 button.perigo { color: var(--perigo); border-color: currentColor; }
@@ -63,6 +63,7 @@ button.so-icone.perigo:hover { color: var(--perigo); }
 .perfil-nome { margin: .25rem 0 1rem; font-weight: 600; overflow-wrap: anywhere; }
 .escolhas { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .escolhas-modo { grid-template-columns: repeat(3, 1fr); }
+.escolhas:not(.escolhas-modo) label:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
 .escolhas legend { margin-bottom: .35rem; padding: 0; color: var(--suave); }
 .escolhas label { position: relative; display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .4rem .5rem; border: 1px solid var(--borda); border-radius: var(--raio); cursor: pointer; }
 .escolhas label:hover { background: var(--realce); }

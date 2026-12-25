@@ -136,3 +136,45 @@
   --lateral-ativa: #45474f;
   --aviso: #3b3d45;
 }
+
+[data-cor="violeta"] {
+  --fundo: #f8f6fe;
+  --superficie: #ffffff;
+  --texto: #1f1838;
+  --suave: #635b80;
+  --borda: #ddd6f0;
+  --cor: #6d28d9;
+  --cor-forte: #5519b3;
+  --sobre-cor: #ffffff;
+  --realce: #efe8fd;
+  --lateral: #c9b8f7;
+  --lateral-texto: #33245f;
+  --lateral-forte: #1f1838;
+  --lateral-ativa: #f5f0ff;
+  --aviso: #33245f;
+}
+
+/* O violeta do botão é escuro demais para textos e links sobre este fundo,
+   por isso o botão tem cor própria. */
+[data-cor="violeta"][data-modo="escuro"] {
+  --fundo: #12101e;
+  --superficie: #1b1831;
+  --texto: #eeebfa;
+  --suave: #aaa3c8;
+  --borda: #373158;
+  --cor: #b49cfc;
+  --cor-forte: #cfc0fe;
+  --botao: #7c3aed;
+  --botao-forte: #6d28d9;
+  --sobre-cor: #ffffff;
+  --realce: #2c2450;
+  --lateral: #161428;
+  --lateral-texto: #cdc6e6;
+  --lateral-forte: #ffffff;
+  --lateral-ativa: #3d2a7a;
+  --aviso: #3d2a7a;
+  --raio: 10px;
+}
+[data-cor="violeta"][data-modo="escuro"] .lateral { border-right: 1px solid var(--borda); }
+[data-cor="violeta"][data-modo="escuro"] .janela { border: 1px solid #55468f; }
+[data-cor="violeta"][data-modo="escuro"] .janela::backdrop { background: rgb(12 10 22 / .6); backdrop-filter: blur(6px); }

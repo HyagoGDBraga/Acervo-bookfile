@@ -2,7 +2,7 @@
 // aparecer, para não piscar em rosa. O Perfil usa window.tema para trocar.
 (() => {
   const PADRAO = { cor: 'rosa', modo: 'auto' };
-  const VALORES = { cor: ['rosa', 'azul', 'verde', 'grafite'], modo: ['auto', 'claro', 'escuro'] };
+  const VALORES = { cor: ['rosa', 'azul', 'verde', 'grafite', 'violeta'], modo: ['auto', 'claro', 'escuro'] };
   const sistemaEscuro = matchMedia('(prefers-color-scheme: dark)');
 
   const ler = (campo) => {
